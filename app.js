@@ -140,7 +140,7 @@ let aliothMathReady = null;
 function loadAliothMath() {
   if (window.MathJax?.typesetPromise) return Promise.resolve();
   if (aliothMathReady) return aliothMathReady;
-  window.MathJax = {tex:{inlineMath:[['\\\\(','\\\\)']],displayMath:[['\\\\[','\\\\]']],processEscapes:true}};
+  window.MathJax = {tex:{inlineMath:[['\\(','\\)']],displayMath:[['\\[','\\]']],processEscapes:true}};
   aliothMathReady = new Promise(resolve => {
     const script = document.createElement('script');
     script.src = 'https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js';
@@ -153,18 +153,18 @@ function loadAliothMath() {
 function formulaTex(value) {
   return String(value).replace(/²/g,'^2').replace(/³/g,'^3').replace(/⁴/g,'^4')
     .replace(/₀/g,'_0').replace(/₁/g,'_1').replace(/₂/g,'_2').replace(/ₙ/g,'_n')
-    .replace(/μn/g,'\\\\mu_n').replace(/μp/g,'\\\\mu_p').replace(/ħ/g,'\\\\hbar')
-    .replace(/π/g,'\\\\pi').replace(/θ/g,'\\\\theta').replace(/τ/g,'\\\\tau')
-    .replace(/ω/g,'\\\\omega').replace(/ε/g,'\\\\epsilon').replace(/ρ/g,'\\\\rho')
-    .replace(/λ/g,'\\\\lambda').replace(/σ/g,'\\\\sigma').replace(/β/g,'\\\\beta')
-    .replace(/α/g,'\\\\alpha').replace(/∫/g,'\\\\int ').replace(/∂/g,'\\\\partial ')
-    .replace(/∇/g,'\\\\nabla ').replace(/√\(([^()]*)\)/g,'\\\\sqrt{$1}')
+    .replace(/μn/g,'\\mu_n').replace(/μp/g,'\\mu_p').replace(/ħ/g,'\\hbar')
+    .replace(/π/g,'\\pi').replace(/θ/g,'\\theta').replace(/τ/g,'\\tau')
+    .replace(/ω/g,'\\omega').replace(/ε/g,'\\epsilon').replace(/ρ/g,'\\rho')
+    .replace(/λ/g,'\\lambda').replace(/σ/g,'\\sigma').replace(/β/g,'\\beta')
+    .replace(/α/g,'\\alpha').replace(/∫/g,'\\int ').replace(/∂/g,'\\partial ')
+    .replace(/∇/g,'\\nabla ').replace(/√\(([^()]*)\)/g,'\\sqrt{$1}')
     .replace(/\bexp\(([^()]*)\)/g,'e^{$1}');
 }
 function typesetEquation(el, value) {
   const span = document.createElement('div');
   span.className = 'alioth-math';
-  span.textContent = '\\\\(' + formulaTex(value) + '\\\\)';
+  span.textContent = '\\(' + formulaTex(value) + '\\)';
   el.append(span);
   loadAliothMath().then(() => window.MathJax?.typesetPromise?.([span]).catch(() => {}));
 }

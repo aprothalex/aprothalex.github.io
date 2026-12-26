@@ -117,7 +117,7 @@ flow: (t, k) => [...[-.6,.6].flatMap(y => [-1,1].map(z => [[[-2,y,z],[2,y,z]], 2
 
 // ---------- pages, rotation and the game ----------
 const cv = document.querySelector('canvas'), g = cv.getContext('2d'), ALL = Object.values(BOOK).flat();
-let chapter = 'Relativity', at = 0, cur = ALL[0], yaw = .5, tilt = .4, last = null, score = 0, playing = false;
+let chapter = 'Networks', at = 0, cur = ALL[0], yaw = .5, tilt = .4, last = null, score = 0, playing = false;
 function show(e) {
   cur = e; yaw = ["fourier","clock","euler"].includes(e[3]) ? .25 : .5; $('name').textContent = e[0]; $('eq').innerHTML = mathml(e[1]); $('say').textContent = e[2]; $('opts').innerHTML = ''; $('k').value = 1;
 }
@@ -141,8 +141,10 @@ Object.keys(BOOK).forEach((name, i) => {
 $('prev').onclick = () => page(at - 1); $('next').onclick = () => page(at + 1); $('game').onclick = quiz;
 cv.onpointerdown = e => last = [e.clientX, e.clientY]; cv.onpointerup = cv.onpointercancel = () => last = null;
 cv.onpointermove = e => { if (!last) return; yaw += (e.clientX - last[0]) * .01; tilt = Math.max(-1.2, Math.min(1.2, tilt + (e.clientY - last[1]) * .008)); last = [e.clientX, e.clientY]; };
+let lastPaint = 0;
 function frame(ms) {
-  const W = cv.clientWidth, H = cv.clientHeight, d = Math.min(devicePixelRatio, 2);
+  if (document.hidden || ms-lastPaint<33) { requestAnimationFrame(frame); return; } lastPaint=ms;
+  const W = cv.clientWidth, H = cv.clientHeight, d = Math.min(devicePixelRatio, 1.5);
   if (cv.width !== Math.round(W * d) || cv.height !== Math.round(H * d)) { cv.width = W * d; cv.height = H * d; }
   g.setTransform(d, 0, 0, d, 0, 0); g.globalCompositeOperation = 'source-over'; g.clearRect(0, 0, W, H); g.globalCompositeOperation = 'lighter';
   if (!last) yaw += ["fourier","clock","euler"].includes(cur[3]) ? cos(ms / 2000) * .0015 : .003;
@@ -267,6 +269,44 @@ for (const [name, [scene, text]] of Object.entries(GATE)) BOOK[name] = text.spli
   const p = row.split('|'), meaning = p.pop(), title = p.shift();
   return [title, p.join('|'), meaning, scene];
 });
+BOOK['JEST: Classical Mechanics'] = [
+ ['Lagrangian','L = T − V','Kinetic energy minus potential energy. Derive equations of motion.','spring'],
+ ['Euler-Lagrange equation','d/dt (∂L/∂q̇ᵢ) − ∂L/∂qᵢ = 0','For each generalized coordinate this gives the equation of motion.','orbit'],
+ ['Hamiltonian','H = Σᵢ pᵢq̇ᵢ − L','Legendre transform of the Lagrangian. For many conservative systems H is total energy.','orbit'],
+ ['Hamilton equations','q̇ᵢ = ∂H/∂pᵢ,   ṗᵢ = −∂H/∂qᵢ','First-order equations in phase space.','orbit'],
+ ['Angular momentum','L⃗ = r⃗ × mv⃗','A central force exerts zero torque, so angular momentum is conserved.','orbit'],
+ ['Effective potential','Veff(r) = V(r) + L²/(2mr²)','Reduces central-force radial motion to a one-dimensional problem.','well'],
+ ['Kepler orbit','r = p/(1 + e cos θ)','Conic-section orbit under an inverse-square central force.','orbit'],
+ ['Small oscillations','ω = √(V″(q₀)/m)','Frequency near stable equilibrium where V′(q₀)=0 and V″(q₀)>0.','spring'],
+ ['Rigid body energy','T = ½MV²CM + ½ω⃗·I·ω⃗','Translation of centre of mass plus rotation about it.','orbit'],
+ ['Parallel axis theorem','I = ICM + Md²','Moment of inertia about a parallel axis.','orbit'],
+ ['Poisson bracket','{A,B} = Σᵢ(∂A/∂qᵢ ∂B/∂pᵢ − ∂A/∂pᵢ ∂B/∂qᵢ)','Tests canonical structure and time evolution.','euler'],
+ ['Hamilton-Jacobi','H(qᵢ,∂S/∂qᵢ,t) + ∂S/∂t = 0','Transforms dynamics into an equation for the action S.','euler']
+];
+BOOK['JEST: Mathematical Physics'] = [
+ ['Gradient','∇f = (∂f/∂x)î + (∂f/∂y)ĵ + (∂f/∂z)k̂','Direction of steepest increase of a scalar field.','field'],
+ ['Divergence','∇·A⃗ = ∂Ax/∂x + ∂Ay/∂y + ∂Az/∂z','Local source strength of a vector field.','field'],
+ ['Curl','∇×A⃗','Local circulation density of a vector field.','loops'],
+ ['Laplacian','∇²f = ∂²f/∂x² + ∂²f/∂y² + ∂²f/∂z²','Appears in wave, diffusion and potential equations.','wave'],
+ ['Fourier transform','F(k) = ∫ f(x)e^(−ikx) dx','Converts a function into spatial-frequency components.','fourier'],
+ ['Residue theorem','∮C f(z) dz = 2πi Σ Res(f,zk)','Evaluates contour integrals from enclosed singularities.','euler'],
+ ['Cauchy-Riemann','ux = vy,   uy = −vx','Conditions for a complex differentiable function.','euler'],
+ ['Delta normalization','∫δ(x−a)f(x)dx = f(a)','Sifting property of the Dirac delta.','wave']
+];
+BOOK['JEST: Quantum Mechanics'] = BOOK.Quantum.slice();
+BOOK['JEST: Relativity & Gravitation'] = BOOK.Relativity.slice();
+BOOK['JEST: Electrodynamics'] = BOOK.Electromagnetism.slice();
+BOOK['JEST: Thermodynamics & Statistical Physics'] = [
+ ['First law','dU = δQ − δW','Change in internal energy equals heat added minus work done by the system.','gas'],
+ ['Entropy change','dS = δQrev/T','Defines entropy change for a reversible process.','gas'],
+ ['Ideal gas law','PV = NkBT','Connects pressure, volume and temperature.','gas'],
+ ['Partition function','Z = Σr exp(−βEr)','Generates thermodynamic quantities in the canonical ensemble.','gas'],
+ ['Boltzmann probability','Pr = exp(−βEr)/Z','Probability of a microstate with energy Er.','gas'],
+ ['Fermi-Dirac distribution','f(E) = 1/[exp((E−μ)/kBT)+1]','Occupation probability for fermions.','cloud'],
+ ['Bose-Einstein distribution','n(E) = 1/[exp((E−μ)/kBT)−1]','Mean occupation for bosons.','cloud'],
+ ['Maxwell speed distribution','f(v) = 4π(m/2πkBT)^(3/2)v² exp(−mv²/2kBT)','Probability density of molecular speeds.','gas']
+];
+for (const oldName of ['Relativity','Quantum','Electromagnetism','Fundamentals','Euler','Electronics']) delete BOOK[oldName];
 
 // ---------- subject menu, formula sheet, balloon game ----------
 document.head.insertAdjacentHTML('beforeend', `<style>
@@ -294,7 +334,7 @@ const RELATIONS = {
 'Fermi-Dirac':['Carrier concentration','Mass action','Conductivity'],'Mass action':['Fermi-Dirac','Carrier concentration','Built-in voltage'],
 'Carrier concentration':['Fermi-Dirac','Mass action','Conductivity','Built-in voltage'],'Einstein relation':['Current density','Conductivity'],
 'Built-in voltage':['Depletion width','Mass action','Diode equation'],'Depletion width':['Built-in voltage','Diode equation'],'Diode equation':['Built-in voltage','Depletion width','Full wave average'],
-'MOS oxide capacitance':['MOSFET current'],'MOSFET current':['MOS oxide capacitance','Transconductance'],'Transconductance':['MOSFET current','Common emitter gain','Input resistance'],
+'MOS oxide capacitance':['MOSFET current','MOSFET cutoff','MOSFET triode','MOSFET saturation'],'MOSFET current':['MOS oxide capacitance','MOSFET cutoff','MOSFET triode','MOSFET saturation','MOSFET overdrive voltage','Transconductance'],'MOSFET cutoff':['MOSFET triode','MOSFET saturation','MOSFET current'],'MOSFET triode':['MOSFET cutoff','MOSFET saturation','MOSFET current','MOSFET overdrive voltage'],'MOSFET saturation':['MOSFET cutoff','MOSFET triode','MOSFET current','MOSFET overdrive voltage','MOSFET boundary voltage','Transconductance'],'MOSFET overdrive voltage':['MOSFET cutoff','MOSFET triode','MOSFET saturation','MOSFET boundary voltage'],'MOSFET boundary voltage':['MOSFET triode','MOSFET saturation','MOSFET overdrive voltage'],'Transconductance':['MOSFET current','MOSFET saturation','Common emitter gain','Input resistance'],
 'Inverting op-amp':['Non-inverting op-amp','Integrator','Negative feedback'],'Non-inverting op-amp':['Inverting op-amp','Negative feedback'],
 'Integrator':['Inverting op-amp','Laplace transform'],'Negative feedback':['Closed loop','Inverting op-amp','Non-inverting op-amp','PID controller'],
 'Closed loop':['Second order','Peak overshoot','Peak time','Settling time','Final value','PID controller','State equation'],
@@ -308,12 +348,12 @@ const RELATIONS = {
 'Ampere-Maxwell':['Gauss’s law','Faraday’s law','Poynting vector'],'Poynting vector':['Gauss’s law','Faraday’s law','Ampere-Maxwell'],
 'Reflection':['Standing wave ratio','Line input impedance'],'Standing wave ratio':['Reflection','Line input impedance'],
 'Line input impedance':['Reflection','Standing wave ratio','Resonance'],'Skin depth':['Poynting vector','Reflection'],
-'Ohm’s law':['Thevenin and Norton','Complex power','Maximum power']
+'Ohm’s law':['Thevenin and Norton','Complex power','Maximum power','Current density'],'Routh-Hurwitz':['Closed loop','Characteristic equation','Stability'],'Characteristic equation':['Routh-Hurwitz','Eigenvalues','Closed loop'],'Stability':['Routh-Hurwitz','Nyquist criterion','Root locus'],'Root locus':['Characteristic equation','Stability','Gain margin'],'Gain margin':['Phase margin','Bode plot','Stability'],'Phase margin':['Gain margin','Bode plot','Stability']
 };
 document.head.insertAdjacentHTML('beforeend', `<style>
 .subject-stage{height:245px;perspective:850px;overflow:hidden;touch-action:pan-y;margin:12px 0 20px}
 .subject-ring{position:relative;width:130px;height:100px;margin:62px auto;transform-style:preserve-3d;transform:translateZ(-170px) rotateX(-8deg)}
-.subject-face{position:absolute;inset:0;width:130px;height:100px;white-space:normal;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:7px;border-radius:18px;background:linear-gradient(140deg,hsl(calc(var(--i)*38),85%,48%),#101329);border:1px solid #ffffff77;box-shadow:0 0 22px #7c3aed66;transform:rotateY(calc(var(--i)*36deg)) translateZ(205px)}
+.subject-face{position:absolute;inset:0;width:130px;height:100px;white-space:normal;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:7px;border-radius:18px;background:linear-gradient(140deg,hsl(calc(var(--i)*38),85%,48%),#101329);border:1px solid #ffffff77;box-shadow:0 0 22px #7c3aed66;backface-visibility:hidden}
 .subject-face small,.cards small{display:block;font-size:11px;opacity:.8}
 .detail{position:sticky;top:4px;z-index:2;background:#f8f0dd;color:#17120a;border:2px solid #d3c4a2;border-radius:16px;padding:14px;margin:12px 0;box-shadow:0 10px 28px #0007;text-align:left}
 .detail h3{font:700 19px Georgia,serif;margin:0 0 8px}.detail p{margin:8px 0;font:15px Georgia,serif}.detail small{font-weight:bold;color:#66543b}
@@ -326,17 +366,17 @@ document.head.insertAdjacentHTML('beforeend', `<style>
 const screen = (cls = '') => { document.querySelectorAll('.screen').forEach(s => s.remove()); const d = document.createElement('div'); d.className = 'screen ' + cls; document.body.appendChild(d); return d; };
 const add = (parent, tag, html, cls) => { const e = document.createElement(tag); e.innerHTML = html; if (cls) e.className = cls; parent.appendChild(e); return e; };
 function menu(){
- const s=screen();add(s,'h1','✦ ALIOTH');add(s,'p','GATE EC · Textbook equation library');
- const names=Object.keys(BOOK),stage=add(s,'div','','subject-stage'),ringEl=document.createElement('div');ringEl.className='subject-ring';stage.appendChild(ringEl);
- names.forEach((name,i)=>{const b=document.createElement('button');b.className='subject-face';b.innerHTML='<strong>'+name+'</strong><small>'+BOOK[name].length+' equations</small>';b.style.setProperty('--i',i);b.onclick=()=>sheet(name);ringEl.appendChild(b);});
+ const s=screen();add(s,'h1','✦ ALIOTH');add(s,'p','GATE EC + JEST Physics · Textbook equation library');
+ const names=Object.keys(BOOK),stage=add(s,'div','','subject-stage'),ringEl=document.createElement('div');ringEl.className='subject-ring';stage.appendChild(ringEl);const radius=Math.max(205,Math.round(130/(2*Math.tan(Math.PI/names.length))+90));
+ names.forEach((name,i)=>{const b=document.createElement('button');b.className='subject-face';b.innerHTML='<strong>'+name+'</strong><small>'+BOOK[name].length+' equations</small>';b.style.setProperty('--i',i);b.style.transform='rotateY('+(i*360/names.length)+'deg) translateZ('+radius+'px)';b.onclick=()=>sheet(name);ringEl.appendChild(b);});
  let angle=0,down=null;stage.onpointerdown=e=>{down=e.clientX;stage.setPointerCapture(e.pointerId);};stage.onpointermove=e=>{if(down===null)return;angle+=(e.clientX-down)*.55;down=e.clientX;ringEl.style.transform='translateZ(-170px) rotateY('+angle+'deg)';};stage.onpointerup=stage.onpointercancel=()=>down=null;
  const c=add(s,'div','','cards');names.forEach((name,i)=>{const b=add(c,'button','<strong>'+name+'</strong><small>'+BOOK[name].length+' equations · open subject</small>');b.style.setProperty('--h',i*47%360);b.onclick=()=>sheet(name);});
  add(s,'p','<a href="index.html">← Return to ALIOTH main app</a>');
 }
 function sheet(name, focusName = '') {
  const s=screen(); chapter=name;
- add(s,'button','‹ Subjects').onclick=menu; add(s,'button','🎈 Balloon game').onclick=()=>balloons(name);
- add(s,'h2','📖 '+name); add(s,'p','Tap an equation to reveal connected ideas. Equations are typeset in textbook notation.');
+ add(s,'button','‹ Subjects').onclick=menu; add(s,'button','⚡ Challenges').onclick=gameHub;
+ add(s,'h2','📖 '+name); add(s,'p','Textbook notation. Tap an equation to reveal linked equations, conditions and applications.');
  const detail=add(s,'section','<b>Select an equation</b><p>Connected equations will be highlighted.</p>','detail'), cards=[];
  function selectEquation(e){
   const related=new Set(RELATIONS[e[0]]||[]);
@@ -377,6 +417,7 @@ function balloons(name) {
   })();
 }
 $('prev').textContent = '☰'; $('prev').onclick = menu;
+$('game').onclick = gameHub;
 menu();
 
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js');

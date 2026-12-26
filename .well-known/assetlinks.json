@@ -1,0 +1,8 @@
+[{
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "io.github.aprothalex.twa",
+        "sha256_cert_fingerprints": ["39:24:42:9D:FB:39:9E:D8:DA:BD:95:55:D6:C4:0C:05:EA:62:93:A9:F8:79:F3:6C:37:58:51:F5:9C:A0:22:B4"]
+      }
+    }]

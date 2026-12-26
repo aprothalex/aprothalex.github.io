@@ -1,5 +1,5 @@
 const CACHE = 'alioth-v5';
-const FILES = ['./', 'index.html', 'index(1).html', 'Index(2).html', 'Lab.html', 'lab2.html', 'style.css', 'app.js', 'app1.js', 'world.html', 'blackhole.html', 'book.html', 'Book.html', 'challenge-arena.html', 'manifest.json', 'icon-192.png', 'icon-512.png'];
+const FILES = ['./', 'index.html', 'index(1).html', 'Index(2).html', 'Lab.html', 'lab2.html', 'style.css', 'app.js', 'app1.js', 'world.html', 'blackhole.html', 'book.html', 'Book.html', 'challenge-arena.html', 'exam-cinema.html', 'manifest.json', 'icon-192.png', 'icon-512.png'];
 self.addEventListener('install', e => e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(clients.claim()));
 self.addEventListener('fetch', e => {

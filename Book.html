@@ -14,6 +14,16 @@ math{font-family:'STIX Two Math',math;font-size:23px}
 #opts{display:grid;gap:8px}
 input{width:100%;accent-color:#ff2a4a}
 footer{display:flex;gap:8px;padding:8px;flex:none}footer>*{flex:1}
+</style><style>
+.track-menu,.question-menu,.solved-question{padding-bottom:36px}
+.track-chooser{display:flex;gap:10px;justify-content:center;margin:16px auto;flex-wrap:wrap}
+.track-chooser button.on{background:linear-gradient(135deg,#ff2a4a,#2350d8);outline:2px solid #8be9ff}
+.question-entry{display:block;margin:12px auto 20px;background:#174b68;white-space:normal;max-width:95%;font-size:15px}
+.question-menu .paper,.solved-question .paper{display:block;color:#17120a;background:#fbf6e9;text-align:left;padding:14px;border-radius:14px;margin:12px 0;line-height:1.5}
+.solved-question .formula-large{background:#fbf6e9;color:#17120a;border-radius:14px;padding:14px;margin:10px 0;overflow-x:auto;text-align:center}
+.solved-question .formula-large .mathjax-equation{font-size:clamp(22px,5vw,30px)}
+.question-menu h2,.solved-question h2{text-align:center}
+.question-menu p,.solved-question p{line-height:1.55}
 </style><script>
 window.MathJax = {tex:{inlineMath:[['\\(','\\)']],displayMath:[['\\[','\\]']],processEscapes:true},options:{skipHtmlTags:['script','noscript','style','textarea','pre','code']}};
 </script>
@@ -516,6 +526,61 @@ BOOK['JEST: Thermodynamics & Statistical Physics'] = [
 // Preserve the original chapters. JEST chapters are additional syllabus sections.
 ALL = Object.values(BOOK).flat();
 
+
+const QUESTION_BANK = {
+ GATE: [
+  {id:'GATE-EC-23',topic:'Digital Circuits · Majority logic',prompt:'A three-input majority gate gives logic 1 when at least two inputs are 1. Find its Boolean expression.',choices:['XY + YZ + ZX','X ⊕ Y ⊕ Z','X + Y + Z','XYZ'],answer:0,steps:[
+   'A majority gate is high for exactly these input groups: 110, 101, 011 and 111.',
+   'The product XY is 1 whenever X and Y are both 1, regardless of Z. Likewise, YZ and ZX cover the other two pairs.',
+   'Combining the three pair terms gives F = XY + YZ + ZX. This also correctly gives 1 for 111.',
+   'XOR is 1 for an odd number of ones, OR is 1 for any one, and XYZ is 1 only when all three are one.'
+  ],equation:String.raw`F=XY+YZ+ZX`,key:'Option A'},
+  {id:'GATE-EC-27',topic:'Signals and Systems · Z-transform',prompt:'For a sequence x[n] with Z-transform X(z), when does its DTFT exist?',choices:['Always','Only if ROC contains the unit circle','Only if ROC excludes the unit circle','Only if X(z) has no zeros'],answer:1,steps:[
+   'The DTFT is obtained by evaluating the Z-transform on the unit circle, z = e^{jω}.',
+   'The Z-transform converges only inside its region of convergence (ROC). Therefore every point on the unit circle must lie in the ROC for the DTFT to exist in the usual sense.',
+   'Poles cannot lie in the ROC. Zeros may lie there, so the statement about zeros is not the condition.'
+  ],equation:String.raw`X(e^{j\omega})=\sum_{n=-\infty}^{\infty}x[n]e^{-j\omega n}\quad\text{exists if }|z|=1\text{ lies in ROC}`,key:'Option C'},
+  {id:'GATE-EC-28',topic:'Communication Systems · AM and DSB-SC',prompt:'Compare envelope detection for DSB-SC and conventional AM. Which condition makes envelope detection valid?',choices:['Both require m(t) > 0','DSB-SC works whenever m(t) > 0; conventional AM needs a non-overmodulated envelope','Neither can use an envelope detector','Conventional AM works only when m(t) is negative'],answer:1,steps:[
+   'DSB-SC has no carrier term. Its envelope is proportional to |m(t)|, so an envelope detector loses the sign of the message. Positivity alone does not restore the missing carrier reference.',
+   'Conventional AM has a carrier plus message: s(t)=A_c[1+μm(t)]cos(ω_ct).',
+   'For conventional envelope detection, the envelope must not cross zero. For a normalized message with |m(t)|≤1, the usual condition is μ≤1.',
+   'Therefore the claim that DSB-SC can be recovered by envelope detection merely because m(t)>0 is not a generally valid DSB-SC demodulation method; conventional AM requires no overmodulation.'
+  ],equation:String.raw`s_{AM}(t)=A_c[1+\mu m(t)]\cos(\omega_ct),\quad |\mu m(t)|\leq1`,key:'Read the envelope condition carefully'},
+  {id:'GATE-EC-29',topic:'Analog Circuits · Ideal op-amp',prompt:'Which properties are true for an ideal operational amplifier?',choices:['Infinite input resistance','Infinite output resistance','Infinite open-loop differential gain','Infinite open-loop common-mode gain'],answer:2,steps:[
+   'An ideal op-amp draws no input current, so its input resistance is infinite.',
+   'It behaves as an ideal voltage source at its output, so output resistance is zero, not infinite.',
+   'Its open-loop differential gain is infinite.',
+   'Its common-mode gain is zero in the ideal model, giving infinite CMRR.'
+  ],equation:String.raw`R_{in}\to\infty,\quad R_{out}=0,\quad A_d\to\infty,\quad A_{cm}=0`,key:'A and C'}
+ ],
+ JEST: [
+  {id:'JEST-2026-Q1',topic:'Electrodynamics · Dispersive wave',prompt:'A wave propagates in a medium whose refractive index depends on angular frequency, n = n(ω). Find its group velocity.',choices:['c/(n + ω dn/dω)','cn','cω/(dn/dω)','c/n'],answer:0,steps:[
+   'In a dispersive medium the wave number is k(ω)=n(ω)ω/c.',
+   'Differentiate with respect to angular frequency: dk/dω = [n + ω(dn/dω)]/c.',
+   'Group velocity is the rate at which angular frequency changes with wave number: v_g=dω/dk.',
+   'Invert the derivative to obtain the result. The derivative dn/dω matters, so c/n is only the phase velocity.'
+  ],equation:String.raw`k=\frac{n(\omega)\omega}{c},\qquad v_g=\frac{d\omega}{dk}=\frac{c}{n+\omega\frac{dn}{d\omega}}`,key:'Option 1'},
+  {id:'JEST-2026-Q3',topic:'Mathematical Physics · Pauli matrices',prompt:'Evaluate det(σ₁) − Tr(σ₂) for the first two Pauli matrices.',choices:['−1','0','1','2'],answer:0,steps:[
+   'The Pauli matrices are σ₁=[[0,1],[1,0]] and σ₂=[[0,−i],[i,0]].',
+   'The determinant of σ₁ is (0)(0)−(1)(1)=−1.',
+   'The trace of σ₂ is the sum of its diagonal entries, 0+0=0.',
+   'Subtract: −1−0=−1.'
+  ],equation:String.raw`\det(\sigma_1)-\operatorname{Tr}(\sigma_2)=-1-0=-1`,key:'Option 1'},
+  {id:'JEST-2026-Q4',topic:'Mathematical Physics · Binomial probability',prompt:'A detector registers each particle independently with probability 0.8. Ten particles arrive. What is the probability that exactly nine are detected?',choices:['(0.8)⁹','2(0.8)⁹','0.2(0.8)⁹','(0.8)¹⁰'],answer:1,steps:[
+   'This is a binomial experiment: n=10, success probability p=0.8, and we want k=9 successes.',
+   'Use P(X=k)=C(n,k)p^k(1−p)^{n−k}.',
+   'Substitute: P(X=9)=C(10,9)(0.8)^9(0.2).',
+   'Since C(10,9)=10, the coefficient is 10×0.2=2. The answer is 2(0.8)^9.'
+  ],equation:String.raw`P(X=9)=\binom{10}{9}(0.8)^9(0.2)=2(0.8)^9`,key:'Option 2'},
+  {id:'JEST-2026-Q18',topic:'Electrodynamics · Gauge transformation',prompt:'Under A → A + ∇f, with f=αx²t, what happens to the electric field and scalar potential?',choices:['E unchanged, scalar potential decreases at t=−1,x=1','Both change','E changes, scalar potential unchanged','E unchanged, scalar potential increases at t=−1,x=1'],answer:3,steps:[
+   'The gauge transformation must change the scalar potential at the same time: φ′=φ−∂f/∂t.',
+   'For f=αx²t, ∂f/∂t=αx². At x=1 this gives φ′=φ−α, which decreases for positive α.',
+   'The electric field E=−∇φ−∂A/∂t is invariant when both potentials are transformed consistently.',
+   'Thus the field is unchanged and the scalar potential decreases. Check the exact sign convention and f stated in the uploaded question before selecting the option.'
+  ],equation:String.raw`\mathbf E' = \mathbf E,\qquad \phi' = \phi-\frac{\partial f}{\partial t}=\phi-\alpha x^2`,key:'E unchanged, φ decreases'}
+ ]
+};
+
 // ---------- subject menu, formula sheet, balloon game ----------
 document.head.insertAdjacentHTML('beforeend', `<style>
 #tabs{display:none}
@@ -593,14 +658,52 @@ const mathObserver = new MutationObserver(records => {
 mathObserver.observe(document.body,{childList:true,subtree:true});
 const screen = (cls = '') => { document.querySelectorAll('.screen').forEach(s => s.remove()); const d = document.createElement('div'); d.className = 'screen ' + cls; document.body.appendChild(d); return d; };
 const add = (parent, tag, html, cls) => { const e = document.createElement(tag); e.innerHTML = html; if (cls) e.className = cls; parent.appendChild(e); return e; };
-function menu(){
- const s=screen();add(s,'h1','✦ ALIOTH');add(s,'p','GATE EC + JEST Physics · Textbook equation library');
- const names=Object.keys(BOOK),stage=add(s,'div','','subject-stage'),ringEl=document.createElement('div');ringEl.className='subject-ring';stage.appendChild(ringEl);const radius=Math.max(205,Math.round(130/(2*Math.tan(Math.PI/names.length))+90));
- names.forEach((name,i)=>{const b=document.createElement('button');b.className='subject-face';b.innerHTML='<strong>'+name+'</strong><small>'+BOOK[name].length+' equations</small>';b.style.setProperty('--i',i);b.style.transform='rotateY('+(i*360/names.length)+'deg) translateZ('+radius+'px)';b.onclick=()=>sheet(name);ringEl.appendChild(b);});
+
+function menu(track = 'GATE'){
+ const s=screen('track-menu');
+ add(s,'h1','✦ ALIOTH');
+ add(s,'p','Two exam tracks. Separate syllabi, equations, visual lessons and solved questions.');
+ const chooser=add(s,'div','','track-chooser');
+ [['GATE','GATE EC / ECE'],['JEST','JEST Physics']].forEach(([id,label])=>{
+   const b=add(chooser,'button',label); if(track===id)b.classList.add('on');
+   b.onclick=()=>menu(id);
+ });
+ const qbtn=add(s,'button','📘 Uploaded question papers · step-by-step solutions','question-entry');
+ qbtn.onclick=()=>questionMenu(track);
+ const names=Object.keys(BOOK).filter(name=>track==='GATE'?!name.startsWith('JEST:'):name.startsWith('JEST:'));
+ const heading=add(s,'h2',track==='GATE'?'GATE EC / ECE subject library':'JEST Physics subject library');
+ const note=add(s,'p',track==='GATE'?'Engineering Mathematics, Networks, Signals, Devices, Analog, Digital, Control, Communication and Electromagnetics.':'Classical Mechanics, Mathematical Physics, Quantum Mechanics, Relativity, Electrodynamics and Statistical Physics.');
+ const stage=add(s,'div','','subject-stage'),ringEl=document.createElement('div');ringEl.className='subject-ring';stage.appendChild(ringEl);
+ const radius=Math.max(205,Math.round(130/(2*Math.tan(Math.PI/names.length))+90));
+ names.forEach((name,i)=>{const b=document.createElement('button');b.className='subject-face';b.innerHTML='<strong>'+name.replace('JEST: ','')+'</strong><small>'+BOOK[name].length+' equations</small>';b.style.setProperty('--i',i);b.style.transform='rotateY('+(i*360/names.length)+'deg) translateZ('+radius+'px)';b.onclick=()=>sheet(name);ringEl.appendChild(b);});
  let angle=0,down=null;stage.onpointerdown=e=>{down=e.clientX;stage.setPointerCapture(e.pointerId);};stage.onpointermove=e=>{if(down===null)return;angle+=(e.clientX-down)*.55;down=e.clientX;ringEl.style.transform='translateZ(-170px) rotateY('+angle+'deg)';};stage.onpointerup=stage.onpointercancel=()=>down=null;
- const c=add(s,'div','','cards');names.forEach((name,i)=>{const b=add(c,'button','<strong>'+name+'</strong><small>'+BOOK[name].length+' equations · open subject</small>');b.style.setProperty('--h',i*47%360);b.onclick=()=>sheet(name);});
+ const c=add(s,'div','','cards');names.forEach((name,i)=>{const b=add(c,'button','<strong>'+name.replace('JEST: ','')+'</strong><small>'+BOOK[name].length+' equations · equation + explanation + 3D lesson</small>');b.style.setProperty('--h',i*47%360);b.onclick=()=>sheet(name);});
  add(s,'p','<a href="index.html">← Return to ALIOTH main app</a>');
 }
+function questionMenu(track='GATE'){
+ const s=screen('question-menu');
+ const top=add(s,'div','','sheet-nav');const back=add(top,'button','‹ Subjects');back.onclick=()=>menu(track);
+ add(s,'h2',track==='GATE'?'GATE EC · Uploaded questions':'JEST Physics · Uploaded questions');
+ add(s,'p','Each solution explains how to recognise the concept, choose the equation, solve it step by step and avoid common traps.');
+ [['GATE','GATE EC'],['JEST','JEST Physics']].forEach(([id,label])=>{const b=add(s,'button',label);b.onclick=()=>questionMenu(id);});
+ QUESTION_BANK[track].forEach(q=>{
+  const card=add(s,'article','','paper');add(card,'b',q.id+' · '+q.topic);add(card,'p',q.prompt);
+  const b=add(card,'button','Open worked solution');b.onclick=()=>solveQuestion(track,q.id);
+ });
+}
+function solveQuestion(track,id){
+ const q=QUESTION_BANK[track].find(x=>x.id===id);if(!q)return;
+ const s=screen('solved-question');const top=add(s,'div','','sheet-nav');const back=add(top,'button','‹ Question list');back.onclick=()=>questionMenu(track);
+ add(s,'h2',q.id);add(s,'p',q.topic);add(s,'article',q.prompt,'paper');
+ const formula=add(s,'div',mathml(q.equation),'formula-large');typesetMath(formula);
+ const options=add(s,'section','','paper');add(options,'b','Answer choices');
+ q.choices.forEach((choice,i)=>{const row=add(options,'p',String.fromCharCode(65+i)+'. '+choice);if(i===q.answer)row.style.fontWeight='bold';});
+ add(s,'h3','Worked explanation');
+ q.steps.forEach((step,i)=>{const block=add(s,'article','','paper');add(block,'b','Step '+(i+1));add(block,'p',step);});
+ add(s,'h3','Answer');add(s,'p',q.key,'paper');
+ add(s,'p','3D / visual connection: open the matching topic in the subject library to use its interactive model.');const topicBtn=add(s,'button','Open related equation chapter');topicBtn.onclick=()=>{const found=Object.keys(BOOK).find(name=>track==='GATE'?!name.startsWith('JEST:')&&q.topic.toLowerCase().includes(name.toLowerCase()):name.startsWith('JEST:')&&name.toLowerCase().includes(q.topic.split('·')[0].trim().toLowerCase()));menu(track);if(found)sheet(found);};
+}
+
 function sheet(name, focusName = '') {
  const list = Array.isArray(BOOK[name]) ? BOOK[name] : [];
  const s = screen('equation-sheet');
@@ -668,7 +771,7 @@ function balloons(name) {
 }
 $('prev').textContent = '☰'; $('prev').onclick = menu;
 $('game').onclick = () => location.href = 'challenge-arena.html';
-menu();
+menu('GATE');
 
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js');
 </script></body></html>

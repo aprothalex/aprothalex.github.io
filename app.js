@@ -136,10 +136,48 @@ const EQ = [
  ['Control','Closed-loop transfer function','T(s) = G / (1 + G H)','For negative feedback. Poles come from 1 + GH = 0; stable if all have negative real parts.','closed loop feedback transfer function stability poles'],
  ['Control','PID controller','u = Kp e + Ki ∫e dt + Kd de/dt','Kp sets strength, Ki removes steady error, Kd damps overshoot.','pid controller proportional integral derivative overshoot']
 ];
+let aliothMathReady = null;
+function loadAliothMath() {
+  if (window.MathJax?.typesetPromise) return Promise.resolve();
+  if (aliothMathReady) return aliothMathReady;
+  window.MathJax = {tex:{inlineMath:[['\\\\(','\\\\)']],displayMath:[['\\\\[','\\\\]']],processEscapes:true}};
+  aliothMathReady = new Promise(resolve => {
+    const script = document.createElement('script');
+    script.src = 'https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js';
+    script.onload = resolve;
+    script.onerror = resolve;
+    document.head.append(script);
+  });
+  return aliothMathReady;
+}
+function formulaTex(value) {
+  return String(value).replace(/²/g,'^2').replace(/³/g,'^3').replace(/⁴/g,'^4')
+    .replace(/₀/g,'_0').replace(/₁/g,'_1').replace(/₂/g,'_2').replace(/ₙ/g,'_n')
+    .replace(/μn/g,'\\\\mu_n').replace(/μp/g,'\\\\mu_p').replace(/ħ/g,'\\\\hbar')
+    .replace(/π/g,'\\\\pi').replace(/θ/g,'\\\\theta').replace(/τ/g,'\\\\tau')
+    .replace(/ω/g,'\\\\omega').replace(/ε/g,'\\\\epsilon').replace(/ρ/g,'\\\\rho')
+    .replace(/λ/g,'\\\\lambda').replace(/σ/g,'\\\\sigma').replace(/β/g,'\\\\beta')
+    .replace(/α/g,'\\\\alpha').replace(/∫/g,'\\\\int ').replace(/∂/g,'\\\\partial ')
+    .replace(/∇/g,'\\\\nabla ').replace(/√\(([^()]*)\)/g,'\\\\sqrt{$1}')
+    .replace(/\bexp\(([^()]*)\)/g,'e^{$1}');
+}
+function typesetEquation(el, value) {
+  const span = document.createElement('div');
+  span.className = 'alioth-math';
+  span.textContent = '\\\\(' + formulaTex(value) + '\\\\)';
+  el.append(span);
+  loadAliothMath().then(() => window.MathJax?.typesetPromise?.([span]).catch(() => {}));
+}
 function card(q) {
   const d = document.createElement('div');
   d.className = 'card';
-  d.innerHTML = `<b>${q[1]}</b> · ${q[0]}<code>${q[2]}</code><p>${q[3]}</p>`;
+  const heading = document.createElement('b');
+  heading.textContent = q[1] + ' · ' + q[0];
+  d.append(heading);
+  typesetEquation(d, q[2]);
+  const explanation = document.createElement('p');
+  explanation.textContent = q[3];
+  d.append(explanation);
   if (q[5]) {
     const b = document.createElement('button');
     b.textContent = 'See graph shape';

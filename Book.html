@@ -329,7 +329,7 @@ BOOK['JEST: Thermodynamics & Statistical Physics'] = [
  ['Bose-Einstein distribution','n(E) = 1/[exp((E−μ)/kBT)−1]','Mean occupation for bosons.','cloud'],
  ['Maxwell speed distribution','f(v) = 4π(m/2πkBT)^(3/2)v² exp(−mv²/2kBT)','Probability density of molecular speeds.','gas']
 ];
-for (const oldName of ['Relativity','Quantum','Electromagnetism','Fundamentals','Euler','Electronics']) delete BOOK[oldName];
+// Preserve the original chapters. JEST chapters are additional syllabus sections.
 ALL = Object.values(BOOK).flat();
 
 // ---------- subject menu, formula sheet, balloon game ----------
@@ -345,6 +345,19 @@ document.head.insertAdjacentHTML('beforeend', `<style>
 @keyframes rise{to{transform:translateY(calc(-100vh + 30px))}}
 .bit{position:fixed;width:10px;height:14px;z-index:9;animation:fall 1.2s ease-out forwards}
 @keyframes fall{to{transform:translate(var(--x),var(--y)) rotate(720deg);opacity:0}}
+
+.equation-sheet{z-index:20!important;display:block!important;box-sizing:border-box;padding:14px 14px 40px!important;background:radial-gradient(circle at 50% 0,#4a1a7a,#07061a 70%)!important;color:#fff!important;text-align:left!important}
+.sheet-nav{display:flex;gap:8px;justify-content:center;position:sticky;top:-14px;z-index:5;padding:4px 0 12px;background:linear-gradient(#321253,#321253ee)}
+.sheet-title{display:block!important;color:#fff!important;font:700 23px Georgia,serif!important;text-align:center;margin:12px 0!important}
+.sheet-intro{display:block!important;color:#eee!important;text-align:center;margin:8px 0 14px!important;font-size:14px}
+.equation-sheet .detail{position:relative!important;top:auto!important;display:block!important;min-height:120px}
+.equation-sheet .paper{display:block!important;visibility:visible!important;opacity:1;cursor:pointer;background:#fbf6e9;color:#17120a;border-radius:16px;padding:14px;margin:10px 0;overflow-x:auto;font-family:Georgia,serif}
+.equation-sheet .paper.selected{outline:3px solid #38bdf8}
+.equation-sheet .paper-formula{display:block;overflow-x:auto;padding:9px 0;font-size:22px}
+.equation-sheet .paper small{display:block;color:#514735;margin-top:7px;line-height:1.4}
+.equation-sheet .formula-large{display:block;overflow-x:auto;padding:12px 0}
+.equation-sheet .formula-large math,.equation-sheet .paper-formula math{font-size:clamp(22px,5vw,30px)}
+.sheet-error{background:#fff0cf;color:#392500;padding:16px;border-radius:12px}
 </style>`);
 const RELATIONS = {
 'Eigenvalues':['Cayley-Hamilton','Rank-nullity','State equation'],'Cayley-Hamilton':['Eigenvalues','Rank-nullity'],
@@ -405,23 +418,45 @@ function menu(){
  add(s,'p','<a href="index.html">← Return to ALIOTH main app</a>');
 }
 function sheet(name, focusName = '') {
- const s=screen(); chapter=name;
- add(s,'button','‹ Subjects').onclick=menu; add(s,'button','⚡ Challenges').onclick=gameHub;
- add(s,'h2','📖 '+name); add(s,'p','Textbook notation. Tap an equation to reveal linked equations, conditions and applications.');
- const detail=add(s,'section','<b>Select an equation</b><p>Connected equations will be highlighted.</p>','detail'), cards=[];
- function selectEquation(e){
-  const related=new Set(RELATIONS[e[0]]||[]);
-  cards.forEach(c=>{c.classList.remove('selected','related','dimmed');if(c.dataset.title===e[0])c.classList.add('selected');else if(related.has(c.dataset.title))c.classList.add('related');else c.classList.add('dimmed');});
-  detail.innerHTML=''; add(detail,'h3',e[0]); add(detail,'div',mathml(e[1]),'formula-large'); add(detail,'p',e[2]); add(detail,'small','CONNECTED EQUATIONS');
-  const links=add(detail,'div','','related-links'),targets=[...related].map(title=>{for(const [subject,list] of Object.entries(BOOK)){const found=list.find(x=>x[0]===title);if(found)return {subject,found};}return null;}).filter(Boolean);
-  if(!targets.length)BOOK[name].filter(x=>x!==e&&x[3]===e[3]).slice(0,4).forEach(found=>targets.push({subject:name,found}));
-  if(!targets.length)add(links,'span','No linked equations added yet.');
-  targets.forEach(({subject,found})=>{const b=add(links,'button',found[0]+(subject!==name?' · '+subject:''));b.onclick=()=>sheet(subject,found[0]);});
-  add(detail,'button','View 3D explanation').onclick=()=>{s.remove();chapter=name;page(BOOK[name].indexOf(e));};
+ const list = Array.isArray(BOOK[name]) ? BOOK[name] : [];
+ const s = screen('equation-sheet');
+ chapter = name;
+ const top = document.createElement('div'); top.className = 'sheet-nav';
+ const back = document.createElement('button'); back.textContent = '‹ Subjects'; back.onclick = menu;
+ const challenge = document.createElement('button'); challenge.textContent = '⚡ Challenges'; challenge.onclick = gameHub;
+ top.append(back, challenge); s.appendChild(top);
+ const heading = document.createElement('h2'); heading.className = 'sheet-title'; heading.textContent = '📖 ' + name; s.appendChild(heading);
+ const intro = document.createElement('p'); intro.className = 'sheet-intro'; intro.textContent = 'Textbook notation. Select an equation to see its meaning, conditions and related equations.'; s.appendChild(intro);
+ if (!list.length) {
+   const empty = document.createElement('p'); empty.className = 'sheet-error'; empty.textContent = 'This subject currently has no equations. The chapter data needs to be restored.'; s.appendChild(empty); return;
  }
- BOOK[name].forEach(e=>{const card=add(s,'article','<b>'+e[0]+'</b>'+mathml(e[1])+'<small>'+e[2]+'</small>','paper');card.dataset.title=e[0];card.onclick=()=>selectEquation(e);cards.push(card);});
- const initial=BOOK[name].find(e=>e[0]===focusName)||BOOK[name][0]; selectEquation(initial);
- if(focusName)setTimeout(()=>s.querySelector('.paper.selected')?.scrollIntoView({behavior:'smooth',block:'center'}),80);
+ const detail = document.createElement('section'); detail.className = 'detail'; s.appendChild(detail);
+ const cards = [];
+ function selectEquation(e) {
+   if (!e) return;
+   const related = new Set(RELATIONS[e[0]] || []);
+   cards.forEach(c => { c.classList.remove('selected','related','dimmed'); if (c.dataset.title === e[0]) c.classList.add('selected'); else if (related.has(c.dataset.title)) c.classList.add('related'); else c.classList.add('dimmed'); });
+   detail.replaceChildren();
+   const title = document.createElement('h3'); title.textContent = e[0]; detail.appendChild(title);
+   const formula = document.createElement('div'); formula.className = 'formula-large'; formula.innerHTML = mathml(e[1]); detail.appendChild(formula); typesetMath(formula);
+   const meaning = document.createElement('p'); meaning.textContent = e[2] || 'Equation description will be added.'; detail.appendChild(meaning);
+   const label = document.createElement('small'); label.textContent = 'RELATED EQUATIONS'; detail.appendChild(label);
+   const links = document.createElement('div'); links.className = 'related-links'; detail.appendChild(links);
+   const targets = [...related].map(title => { for (const [subject, rows] of Object.entries(BOOK)) { const found = rows.find(x => x[0] === title); if (found) return {subject,found}; } return null; }).filter(Boolean);
+   if (!targets.length) list.filter(x => x !== e && x[3] === e[3]).slice(0,4).forEach(found => targets.push({subject:name,found}));
+   if (!targets.length) { const none = document.createElement('span'); none.textContent = 'Related equations will be linked here.'; links.appendChild(none); }
+   targets.forEach(({subject,found}) => { const b = document.createElement('button'); b.textContent = found[0] + (subject !== name ? ' · ' + subject : ''); b.onclick = () => sheet(subject, found[0]); links.appendChild(b); });
+   const view = document.createElement('button'); view.className = 'view-3d'; view.textContent = 'View 3D explanation'; view.onclick = () => { s.remove(); chapter = name; page(list.indexOf(e)); }; detail.appendChild(view);
+ }
+ list.forEach(e => {
+   const card = document.createElement('article'); card.className = 'paper';
+   const title = document.createElement('b'); title.textContent = e[0]; card.appendChild(title);
+   const formula = document.createElement('div'); formula.className = 'paper-formula'; formula.innerHTML = mathml(e[1]); card.appendChild(formula);
+   const meaning = document.createElement('small'); meaning.textContent = e[2] || ''; card.appendChild(meaning);
+   card.dataset.title = e[0]; card.onclick = () => selectEquation(e); s.appendChild(card); cards.push(card); typesetMath(card);
+ });
+ selectEquation(list.find(e => e[0] === focusName) || list[0]);
+ if (focusName) setTimeout(() => s.querySelector('.paper.selected')?.scrollIntoView({behavior:'smooth',block:'center'}),80);
 }
 function balloons(name) {
   let points = 0, lives = 3;

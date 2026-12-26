@@ -423,7 +423,7 @@ function sheet(name, focusName = '') {
  chapter = name;
  const top = document.createElement('div'); top.className = 'sheet-nav';
  const back = document.createElement('button'); back.textContent = '‹ Subjects'; back.onclick = menu;
- const challenge = document.createElement('button'); challenge.textContent = '⚡ Challenges'; challenge.onclick = gameHub;
+ const challenge = document.createElement('button'); challenge.textContent = '⚡ Challenges'; challenge.onclick = () => { location.href = 'challenge-arena.html'; };
  top.append(back, challenge); s.appendChild(top);
  const heading = document.createElement('h2'); heading.className = 'sheet-title'; heading.textContent = '📖 ' + name; s.appendChild(heading);
  const intro = document.createElement('p'); intro.className = 'sheet-intro'; intro.textContent = 'Textbook notation. Select an equation to see its meaning, conditions and related equations.'; s.appendChild(intro);

@@ -22,16 +22,17 @@ footer{display:flex;gap:8px;padding:8px;flex:none}footer>*{flex:1}
 const $ = id => document.getElementById(id), {sin, cos, PI, sqrt, exp, abs} = Math;
 
 // ---------- textbook typesetting: a small TeX to MathML converter ----------
-const SYM = {zeta:'ζ',phi:'φ',delta:'δ',kappa:'κ',sum:'∑',approx:'≈',leq:'≤',oplus:'⊕',to:'→',cup:'∪',cap:'∩',theta:'θ',gamma:'γ',Delta:'Δ',tau:'τ',mu:'μ',nu:'ν',pi:'π',Lambda:'Λ',Gamma:'Γ',alpha:'α',beta:'β',Omega:'Ω',lambda:'λ',hbar:'ℏ',Psi:'Ψ',partial:'∂',nabla:'∇',rho:'ρ',epsilon:'ε',omega:'ω',sigma:'σ',eta:'η',infty:'∞',int:'∫',oint:'∮',geq:'≥',cdot:'⋅',times:'×',ln:'ln',log:'log'};
+const SYM = {zeta:'ζ',phi:'φ',delta:'δ',kappa:'κ',sum:'∑',prod:'∏',approx:'≈',leq:'≤',geq:'≥',neq:'≠',oplus:'⊕',to:'→',cup:'∪',cap:'∩',theta:'θ',gamma:'γ',Delta:'Δ',tau:'τ',mu:'μ',nu:'ν',pi:'π',Lambda:'Λ',Gamma:'Γ',alpha:'α',beta:'β',Omega:'Ω',lambda:'λ',hbar:'ℏ',Psi:'Ψ',partial:'∂',nabla:'∇',rho:'ρ',epsilon:'ε',omega:'ω',sigma:'σ',eta:'η',infty:'∞',int:'∫',oint:'∮',cdot:'⋅',times:'×',pm:'±',mp:'∓',in:'∈',propto:'∝',Re:'Re',Im:'Im',ln:'ln',log:'log'};
 function mathml(src) {
   const T = src.match(/\\[a-zA-Z]+|\\.|[0-9.]+|\S/g); let i = 0;
   function atom() {
     const x = T[i++];
     if (x === '{') { let s = ''; while (T[i] !== '}') s += item(); i++; return `<mrow>${s}</mrow>`; }
     if (x === '\\frac') return `<mfrac>${atom()}${atom()}</mfrac>`;
-    if (x === '\\overline' || x === '\\dot') return `<mover>${atom()}<mo>${x === '\\dot' ? '˙' : '―'}</mo></mover>`;
+    if (x === '\\overline' || x === '\\dot' || x === '\\underline' || x === '\\hat' || x === '\\vec') return `<mover>${atom()}<mo>${x === '\\dot' ? '˙' : x === '\\overline' ? '―' : x === '\\underline' ? '_' : x === '\\hat' ? '^' : '→'}</mo></mover>`;
     if (x === '\\sqrt') return `<msqrt>${atom()}</msqrt>`;
-    if (x === '\\hat' || x === '\\vec') return `<mover>${atom()}<mo>${x === '\\hat' ? '^' : '→'}</mo></mover>`;
+    if (x === '\\left' || x === '\\right') return atom();
+    if (x === '\\mathrm' || x === '\\text' || x === '\\operatorname' || x === '\\mathbf' || x === '\\mathbb') return `<mstyle mathvariant="${x === '\\mathbf' ? 'bold' : x === '\\mathbb' ? 'double-struck' : 'normal'}">${atom()}</mstyle>`;
     if (x === '\\,') return '<mspace width="0.3em"/>';
     const c = x[0] === '\\' ? SYM[x.slice(1)] || x.slice(1) : x;
     if (/^[0-9.]+$/.test(c)) return `<mn>${c}</mn>`;
@@ -281,18 +282,75 @@ document.head.insertAdjacentHTML('beforeend', `<style>
 .bit{position:fixed;width:10px;height:14px;z-index:9;animation:fall 1.2s ease-out forwards}
 @keyframes fall{to{transform:translate(var(--x),var(--y)) rotate(720deg);opacity:0}}
 </style>`);
+const RELATIONS = {
+'Eigenvalues':['Cayley-Hamilton','Rank-nullity','State equation'],'Cayley-Hamilton':['Eigenvalues','Rank-nullity'],
+'Divergence theorem':['Gauss’s law','Stokes theorem'],'Stokes theorem':['Divergence theorem','Faraday’s law','Ampere-Maxwell'],
+'Bayes rule':['Poisson','Gaussian'],'Thevenin and Norton':['Maximum power','Z parameters','Ohm’s law'],'Maximum power':['Thevenin and Norton','Complex power'],
+'Resonance':['Series quality factor','Capacitor charging','Inductor current'],
+'Convolution':['Fourier transform','Laplace transform','Fourier series','Parseval'],'Fourier series':['Fourier transform','Convolution','Parseval','DFT'],
+'Fourier transform':['Fourier series','Convolution','Parseval','Laplace transform','DFT'],'Parseval':['Fourier transform','Fourier series','DFT'],
+'Laplace transform':['Convolution','Fourier transform','Closed loop','Linear ODE'],'Sampling':['DFT','PCM noise','Fourier transform'],
+'z transform':['DFT','Sampling','Convolution'],'DFT':['z transform','Sampling','Fourier transform','Parseval'],
+'Fermi-Dirac':['Carrier concentration','Mass action','Conductivity'],'Mass action':['Fermi-Dirac','Carrier concentration','Built-in voltage'],
+'Carrier concentration':['Fermi-Dirac','Mass action','Conductivity','Built-in voltage'],'Einstein relation':['Current density','Conductivity'],
+'Built-in voltage':['Depletion width','Mass action','Diode equation'],'Depletion width':['Built-in voltage','Diode equation'],'Diode equation':['Built-in voltage','Depletion width','Full wave average'],
+'MOS oxide capacitance':['MOSFET current'],'MOSFET current':['MOS oxide capacitance','Transconductance'],'Transconductance':['MOSFET current','Common emitter gain','Input resistance'],
+'Inverting op-amp':['Non-inverting op-amp','Integrator','Negative feedback'],'Non-inverting op-amp':['Inverting op-amp','Negative feedback'],
+'Integrator':['Inverting op-amp','Laplace transform'],'Negative feedback':['Closed loop','Inverting op-amp','Non-inverting op-amp','PID controller'],
+'Closed loop':['Second order','Peak overshoot','Peak time','Settling time','Final value','PID controller','State equation'],
+'Second order':['Closed loop','Peak overshoot','Peak time','Settling time','Final value'],'Peak overshoot':['Second order','Peak time','Settling time'],
+'Peak time':['Second order','Peak overshoot','Settling time'],'Settling time':['Second order','Peak overshoot','Peak time'],'Final value':['Closed loop','Laplace transform'],
+'State equation':['Transfer matrix','Closed loop','Eigenvalues'],'Transfer matrix':['State equation','Closed loop'],
+'AM signal':['AM power','Carson’s rule','Channel capacity'],'AM power':['AM signal','Carson’s rule'],'Carson’s rule':['AM signal','AM power','Channel capacity'],
+'Entropy':['Mutual information','Channel capacity'],'Mutual information':['Entropy','Channel capacity'],'Channel capacity':['Entropy','Mutual information','BPSK error'],
+'Autocorrelation':['Output spectrum','Fourier transform'],'Output spectrum':['Autocorrelation','Fourier transform'],
+'Gauss’s law':['No magnetic monopoles','Faraday’s law','Ampere-Maxwell','Poynting vector'],'Faraday’s law':['Gauss’s law','Ampere-Maxwell','Poynting vector'],
+'Ampere-Maxwell':['Gauss’s law','Faraday’s law','Poynting vector'],'Poynting vector':['Gauss’s law','Faraday’s law','Ampere-Maxwell'],
+'Reflection':['Standing wave ratio','Line input impedance'],'Standing wave ratio':['Reflection','Line input impedance'],
+'Line input impedance':['Reflection','Standing wave ratio','Resonance'],'Skin depth':['Poynting vector','Reflection'],
+'Ohm’s law':['Thevenin and Norton','Complex power','Maximum power']
+};
+document.head.insertAdjacentHTML('beforeend', `<style>
+.subject-stage{height:245px;perspective:850px;overflow:hidden;touch-action:pan-y;margin:12px 0 20px}
+.subject-ring{position:relative;width:130px;height:100px;margin:62px auto;transform-style:preserve-3d;transform:translateZ(-170px) rotateX(-8deg)}
+.subject-face{position:absolute;inset:0;width:130px;height:100px;white-space:normal;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:7px;border-radius:18px;background:linear-gradient(140deg,hsl(calc(var(--i)*38),85%,48%),#101329);border:1px solid #ffffff77;box-shadow:0 0 22px #7c3aed66;transform:rotateY(calc(var(--i)*36deg)) translateZ(205px)}
+.subject-face small,.cards small{display:block;font-size:11px;opacity:.8}
+.detail{position:sticky;top:4px;z-index:2;background:#f8f0dd;color:#17120a;border:2px solid #d3c4a2;border-radius:16px;padding:14px;margin:12px 0;box-shadow:0 10px 28px #0007;text-align:left}
+.detail h3{font:700 19px Georgia,serif;margin:0 0 8px}.detail p{margin:8px 0;font:15px Georgia,serif}.detail small{font-weight:bold;color:#66543b}
+.formula-large{overflow-x:auto;padding:12px 0;border-block:1px solid #d9ccb3}.formula-large math{font-size:clamp(23px,5vw,32px)}
+.related-links{display:flex;flex-wrap:wrap;gap:7px;margin:8px 0}.related-links button{white-space:normal;background:#1c3554;padding:8px 10px;font-size:12px}
+.paper{cursor:pointer;transition:transform .2s,opacity .2s,outline .2s}.paper math{font-size:clamp(20px,4.5vw,27px)}
+.paper.selected{outline:3px solid #38bdf8;transform:translateY(-2px);box-shadow:0 0 0 4px #38bdf833}
+.paper.related{outline:2px solid #22c55e;background:#eff8e8}.paper.dimmed{opacity:.38}
+</style>`);
 const screen = (cls = '') => { document.querySelectorAll('.screen').forEach(s => s.remove()); const d = document.createElement('div'); d.className = 'screen ' + cls; document.body.appendChild(d); return d; };
 const add = (parent, tag, html, cls) => { const e = document.createElement(tag); e.innerHTML = html; if (cls) e.className = cls; parent.appendChild(e); return e; };
-function menu() {
-  const s = screen(); add(s, 'h2', '📚 Choose a subject'); const c = add(s, 'div', '', 'cards');
-  Object.keys(BOOK).forEach((name, i) => { const b = add(c, 'button', `${name}<br><small>${BOOK[name].length} equations</small>`); b.style.setProperty('--h', i * 47 % 360); b.onclick = () => sheet(name); });
-  add(s, 'p', '<a href="index.html">3D home</a>');
+function menu(){
+ const s=screen();add(s,'h1','✦ ALIOTH');add(s,'p','GATE EC · Textbook equation library');
+ const names=Object.keys(BOOK),stage=add(s,'div','','subject-stage'),ringEl=document.createElement('div');ringEl.className='subject-ring';stage.appendChild(ringEl);
+ names.forEach((name,i)=>{const b=document.createElement('button');b.className='subject-face';b.innerHTML='<strong>'+name+'</strong><small>'+BOOK[name].length+' equations</small>';b.style.setProperty('--i',i);b.onclick=()=>sheet(name);ringEl.appendChild(b);});
+ let angle=0,down=null;stage.onpointerdown=e=>{down=e.clientX;stage.setPointerCapture(e.pointerId);};stage.onpointermove=e=>{if(down===null)return;angle+=(e.clientX-down)*.55;down=e.clientX;ringEl.style.transform='translateZ(-170px) rotateY('+angle+'deg)';};stage.onpointerup=stage.onpointercancel=()=>down=null;
+ const c=add(s,'div','','cards');names.forEach((name,i)=>{const b=add(c,'button','<strong>'+name+'</strong><small>'+BOOK[name].length+' equations · open subject</small>');b.style.setProperty('--h',i*47%360);b.onclick=()=>sheet(name);});
+ add(s,'p','<a href="index.html">← Return to ALIOTH main app</a>');
 }
-function sheet(name) {
-  const s = screen(); chapter = name;
-  add(s, 'button', '‹ Subjects').onclick = menu; add(s, 'button', '🎈 Balloon game').onclick = () => balloons(name);
-  add(s, 'h2', name);
-  BOOK[name].forEach((e, i) => { const card = add(s, 'div', `<b>${e[0]}</b>${mathml(e[1])}<small>${e[2]} • tap for 3D</small>`, 'paper'); card.onclick = () => { s.remove(); page(i); }; });
+function sheet(name, focusName = '') {
+ const s=screen(); chapter=name;
+ add(s,'button','‹ Subjects').onclick=menu; add(s,'button','🎈 Balloon game').onclick=()=>balloons(name);
+ add(s,'h2','📖 '+name); add(s,'p','Tap an equation to reveal connected ideas. Equations are typeset in textbook notation.');
+ const detail=add(s,'section','<b>Select an equation</b><p>Connected equations will be highlighted.</p>','detail'), cards=[];
+ function selectEquation(e){
+  const related=new Set(RELATIONS[e[0]]||[]);
+  cards.forEach(c=>{c.classList.remove('selected','related','dimmed');if(c.dataset.title===e[0])c.classList.add('selected');else if(related.has(c.dataset.title))c.classList.add('related');else c.classList.add('dimmed');});
+  detail.innerHTML=''; add(detail,'h3',e[0]); add(detail,'div',mathml(e[1]),'formula-large'); add(detail,'p',e[2]); add(detail,'small','CONNECTED EQUATIONS');
+  const links=add(detail,'div','','related-links'),targets=[...related].map(title=>{for(const [subject,list] of Object.entries(BOOK)){const found=list.find(x=>x[0]===title);if(found)return {subject,found};}return null;}).filter(Boolean);
+  if(!targets.length)BOOK[name].filter(x=>x!==e&&x[3]===e[3]).slice(0,4).forEach(found=>targets.push({subject:name,found}));
+  if(!targets.length)add(links,'span','No linked equations added yet.');
+  targets.forEach(({subject,found})=>{const b=add(links,'button',found[0]+(subject!==name?' · '+subject:''));b.onclick=()=>sheet(subject,found[0]);});
+  add(detail,'button','View 3D explanation').onclick=()=>{s.remove();chapter=name;page(BOOK[name].indexOf(e));};
+ }
+ BOOK[name].forEach(e=>{const card=add(s,'article','<b>'+e[0]+'</b>'+mathml(e[1])+'<small>'+e[2]+'</small>','paper');card.dataset.title=e[0];card.onclick=()=>selectEquation(e);cards.push(card);});
+ const initial=BOOK[name].find(e=>e[0]===focusName)||BOOK[name][0]; selectEquation(initial);
+ if(focusName)setTimeout(()=>s.querySelector('.paper.selected')?.scrollIntoView({behavior:'smooth',block:'center'}),80);
 }
 function balloons(name) {
   let points = 0, lives = 3;

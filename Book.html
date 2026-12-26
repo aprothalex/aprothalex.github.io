@@ -204,6 +204,11 @@ Built-in voltage|V_{bi}=V_T\ln\frac{N_AN_D}{n_i^2}|PN junction
 Depletion width|W=\sqrt{\frac{2\epsilon(V_{bi}-V)}{q}(\frac{1}{N_A}+\frac{1}{N_D})}|Abrupt junction
 Diode equation|I=I_s(e^{V/\eta V_T}-1)|Current and voltage
 MOS oxide capacitance|C_{ox}=\frac{\epsilon_{ox}}{t_{ox}}|Per unit area
+MOSFET cutoff|I_D\approx0,\quad V_{GS}\leq V_T|No inversion channel
+MOSFET triode|I_D=\mu_nC_{ox}\frac{W}{L}[(V_{GS}-V_T)V_{DS}-\frac{V_{DS}^2}{2}]|Linear region: 0 < VDS < VGS − VT
+MOSFET saturation|I_D=\frac{1}{2}\mu_nC_{ox}\frac{W}{L}(V_{GS}-V_T)^2|Saturation: VDS ≥ VGS − VT, ignoring channel-length modulation
+MOSFET overdrive voltage|V_{OV}=V_{GS}-V_T|Gate voltage above threshold
+MOSFET boundary voltage|V_{DS,sat}=V_{GS}-V_T=V_{OV}|Boundary between triode and saturation
 Photon absorption|\lambda\leq\frac{hc}{E_g}|LED and photodiode`],
 'Analog Circuits': ['wave', R`Full wave average|V_{dc}=\frac{2V_m}{\pi}|Rectifier
 Transconductance|g_m=\frac{I_C}{V_T}|BJT small signal
@@ -337,7 +342,7 @@ const RELATIONS = {
 'MOS oxide capacitance':['MOSFET current','MOSFET cutoff','MOSFET triode','MOSFET saturation'],'MOSFET current':['MOS oxide capacitance','MOSFET cutoff','MOSFET triode','MOSFET saturation','MOSFET overdrive voltage','Transconductance'],'MOSFET cutoff':['MOSFET triode','MOSFET saturation','MOSFET current'],'MOSFET triode':['MOSFET cutoff','MOSFET saturation','MOSFET current','MOSFET overdrive voltage'],'MOSFET saturation':['MOSFET cutoff','MOSFET triode','MOSFET current','MOSFET overdrive voltage','MOSFET boundary voltage','Transconductance'],'MOSFET overdrive voltage':['MOSFET cutoff','MOSFET triode','MOSFET saturation','MOSFET boundary voltage'],'MOSFET boundary voltage':['MOSFET triode','MOSFET saturation','MOSFET overdrive voltage'],'Transconductance':['MOSFET current','MOSFET saturation','Common emitter gain','Input resistance'],
 'Inverting op-amp':['Non-inverting op-amp','Integrator','Negative feedback'],'Non-inverting op-amp':['Inverting op-amp','Negative feedback'],
 'Integrator':['Inverting op-amp','Laplace transform'],'Negative feedback':['Closed loop','Inverting op-amp','Non-inverting op-amp','PID controller'],
-'Closed loop':['Second order','Peak overshoot','Peak time','Settling time','Final value','PID controller','State equation'],
+'Closed loop':['Second order','Peak overshoot','Peak time','Settling time','Final value','PID controller','State equation'],'Routh-Hurwitz':['Closed loop','Characteristic equation','Stability'],'Characteristic equation':['Routh-Hurwitz','Eigenvalues','Closed loop'],'Root locus':['Characteristic equation','Stability'],'Stability':['Routh-Hurwitz','Nyquist criterion','Root locus'],
 'Second order':['Closed loop','Peak overshoot','Peak time','Settling time','Final value'],'Peak overshoot':['Second order','Peak time','Settling time'],
 'Peak time':['Second order','Peak overshoot','Settling time'],'Settling time':['Second order','Peak overshoot','Peak time'],'Final value':['Closed loop','Laplace transform'],
 'State equation':['Transfer matrix','Closed loop','Eigenvalues'],'Transfer matrix':['State equation','Closed loop'],

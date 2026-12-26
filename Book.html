@@ -14,7 +14,10 @@ math{font-family:'STIX Two Math',math;font-size:23px}
 #opts{display:grid;gap:8px}
 input{width:100%;accent-color:#ff2a4a}
 footer{display:flex;gap:8px;padding:8px;flex:none}footer>*{flex:1}
-</style></head><body>
+</style><script>
+window.MathJax = {tex:{inlineMath:[['\\\\(','\\\\)']],displayMath:[['\\\\[','\\\\]']],processEscapes:true},options:{skipHtmlTags:['script','noscript','style','textarea','pre','code']}};
+</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" onload="typesetMath(document.body)"></script></head><body>
 <nav id="tabs"></nav><canvas></canvas><input id="k" type="range" min="0.2" max="2" step="0.01" value="1">
 <div id="page"><h2 id="name"></h2><div id="eq"></div><div id="say"></div><div id="opts"></div></div>
 <footer><button id="prev">◀</button><button id="game">🎮 Game</button><a href="index.html">3D home</a><button id="next">▶</button></footer>
@@ -23,7 +26,7 @@ const $ = id => document.getElementById(id), {sin, cos, PI, sqrt, exp, abs} = Ma
 
 // ---------- textbook typesetting: a small TeX to MathML converter ----------
 const SYM = {zeta:'ζ',phi:'φ',delta:'δ',kappa:'κ',sum:'∑',prod:'∏',approx:'≈',leq:'≤',geq:'≥',neq:'≠',oplus:'⊕',to:'→',cup:'∪',cap:'∩',theta:'θ',gamma:'γ',Delta:'Δ',tau:'τ',mu:'μ',nu:'ν',pi:'π',Lambda:'Λ',Gamma:'Γ',alpha:'α',beta:'β',Omega:'Ω',lambda:'λ',hbar:'ℏ',Psi:'Ψ',partial:'∂',nabla:'∇',rho:'ρ',epsilon:'ε',omega:'ω',sigma:'σ',eta:'η',infty:'∞',int:'∫',oint:'∮',cdot:'⋅',times:'×',pm:'±',mp:'∓',in:'∈',propto:'∝',Re:'Re',Im:'Im',ln:'ln',log:'log'};
-function mathml(src) {
+function fallbackMathml(src) {
   const T = src.match(/\\[a-zA-Z]+|\\.|[0-9.]+|\S/g); let i = 0;
   function atom() {
     const x = T[i++];
@@ -47,6 +50,20 @@ function mathml(src) {
   let out = ''; while (i < T.length) out += item();
   return `<math display="block">${out}</math>`;
 }
+function mathml(src) {
+  const safe = String(src).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  return '<span class="mathjax-equation">\\\\(' + safe + '\\\\)</span><span class="math-fallback">' + fallbackMathml(src) + '</span>';
+}
+function typesetMath(root = document) {
+  if (!window.MathJax || !MathJax.typesetPromise) return;
+  MathJax.typesetPromise([root]).then(() => {
+    root.querySelectorAll?.('.mathjax-equation').forEach(el => {
+      const fallback = el.nextElementSibling;
+      if (fallback?.classList.contains('math-fallback')) fallback.hidden = true;
+    });
+  }).catch(() => {});
+}
+
 
 // chapter: [name, equation, meaning, scene]
 const BOOK = {
@@ -157,7 +174,7 @@ function frame(ms) {
   });
   requestAnimationFrame(frame);
 }
-show(cur); requestAnimationFrame(frame);
+show(cur); typesetMath(document.body); requestAnimationFrame(frame);
 
 // ---------- GATE EC formula sheets: name|equation|meaning ----------
 const R = String.raw;
@@ -370,6 +387,13 @@ document.head.insertAdjacentHTML('beforeend', `<style>
 .paper.selected{outline:3px solid #38bdf8;transform:translateY(-2px);box-shadow:0 0 0 4px #38bdf833}
 .paper.related{outline:2px solid #22c55e;background:#eff8e8}.paper.dimmed{opacity:.38}
 </style>`);
+const mathObserver = new MutationObserver(records => {
+  if (!window.MathJax || !MathJax.typesetPromise) return;
+  for (const record of records) for (const node of record.addedNodes) {
+    if (node.nodeType === 1) typesetMath(node);
+  }
+});
+mathObserver.observe(document.body,{childList:true,subtree:true});
 const screen = (cls = '') => { document.querySelectorAll('.screen').forEach(s => s.remove()); const d = document.createElement('div'); d.className = 'screen ' + cls; document.body.appendChild(d); return d; };
 const add = (parent, tag, html, cls) => { const e = document.createElement(tag); e.innerHTML = html; if (cls) e.className = cls; parent.appendChild(e); return e; };
 function menu(){

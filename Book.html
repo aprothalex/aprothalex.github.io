@@ -191,7 +191,21 @@ Cauchy-Riemann|\frac{\partial u}{\partial x}=\frac{\partial v}{\partial y},\,\fr
 Cauchy integral|f(a)=\frac{1}{2\pi j}\oint\frac{f(z)}{z-a}dz|a inside the contour
 Bayes rule|P(A|B)=\frac{P(B|A)P(A)}{P(B)}|Reverse a condition
 Poisson|P(k)=\frac{\lambda^ke^{-\lambda}}{k!}|Counting rare events
-Gaussian|f(x)=\frac{1}{\sigma\sqrt{2\pi}}e^{-(x-\mu)^2/2\sigma^2}|Normal density`],
+Gaussian|f(x)=\frac{1}{\sigma\sqrt{2\pi}}e^{-(x-\mu)^2/2\sigma^2}|Normal density
+Determinant product|\\det(AB)=\\det(A)\\det(B)|Square matrices of equal order
+Inverse matrix|A^{-1}=\\frac{1}{\\det A}\\operatorname{adj}(A)|For nonsingular A
+Eigenvector equation|A\\mathbf{x}=\\lambda\\mathbf{x}|Nonzero eigenvector
+Diagonalization|A=PDP^{-1}|When A has a complete eigenvector basis
+Gradient|\\nabla f=\\frac{\\partial f}{\\partial x}\\hat i+\\frac{\\partial f}{\\partial y}\\hat j+\\frac{\\partial f}{\\partial z}\\hat k|Direction of maximum increase
+Divergence|\\nabla\\cdot\\mathbf A=\\partial_xA_x+\\partial_yA_y+\\partial_zA_z|Source density
+Curl|\\nabla\\times\\mathbf A|Local circulation
+Green theorem|\\oint_C(Pdx+Qdy)=\\iint_R(\\partial_xQ-\\partial_yP)dA|Plane region with positive orientation
+Gamma function|\\Gamma(n)=\\int_0^\\infty x^{n-1}e^{-x}dx|For Re(n)>0
+Binomial distribution|P(X=k)=\\binom nkp^k(1-p)^{n-k}|Independent Bernoulli trials
+Conditional probability|P(A|B)=P(A\\cap B)/P(B)|For P(B)>0
+Variance|\\sigma^2=E[X^2]-(E[X])^2|Population variance
+Correlation coefficient|\\rho_{XY}=\\frac{\\operatorname{Cov}(X,Y)}{\\sigma_X\\sigma_Y}|Dimensionless linear correlation
+`],
 'Networks': ['flow', R`Ohm’s law|V=IR|Voltage across a resistor
 Thevenin and Norton|V_{th}=I_NR_{th}|Source transformation
 Maximum power|P_{max}=\frac{V_{th}^2}{4R_{th}}|Load equals source resistance
@@ -201,7 +215,28 @@ Inductor current|i(t)=\frac{V}{R}(1-e^{-Rt/L})|Starts from zero
 Resonance|\omega_0=\frac{1}{\sqrt{LC}}|Reactances cancel
 Series quality factor|Q=\frac{1}{R}\sqrt{\frac{L}{C}}|Sharpness of resonance
 Delta to star|R_a=\frac{R_{ab}R_{ca}}{R_{ab}+R_{bc}+R_{ca}}|Network reduction
-Z parameters|V_1=Z_{11}I_1+Z_{12}I_2|Two port`],
+Z parameters|V_1=Z_{11}I_1+Z_{12}I_2|Two port
+KCL|\\sum_k I_k=0|Algebraic sum of currents at a node
+KVL|\\sum_k V_k=0|Algebraic sum of voltages around a loop
+Node equation|\\mathbf G\\mathbf v=\\mathbf i|Conductance matrix form
+Mesh equation|\\mathbf Z\\mathbf i=\\mathbf v|Impedance matrix form
+Source transformation|V_s=I_sR_s|Equivalent voltage and current sources
+Norton current|I_N=V_{th}/R_{th}|Short-circuit current at the terminals
+RC natural response|v_C(t)=V_0e^{-t/RC}|Source-free RC circuit
+RL natural response|i_L(t)=I_0e^{-Rt/L}|Source-free RL circuit
+RLC characteristic equation|s^2+2\\alpha s+\\omega_0^2=0|Series RLC: alpha=R/(2L)
+RLC natural frequency|\\omega_0=1/\\sqrt{LC}|Undamped natural angular frequency
+Damping ratio|\\zeta=\\alpha/\\omega_0|Second-order network
+Series resonance|Z=R,\\quad\\omega_0=1/\\sqrt{LC}|Ideal series RLC
+Parallel resonance Q|Q=R\\sqrt{C/L}|Ideal parallel RLC
+Power factor|\\operatorname{pf}=P/|S|=\\cos\\phi|Sinusoidal steady state
+Average power|P=V_{rms}I_{rms}\\cos\\phi|Single-phase sinusoidal circuit
+ABCD parameters|\\begin{bmatrix}V_1\\I_1\\end{bmatrix}=\\begin{bmatrix}A&B\\C&D\\end{bmatrix}\\begin{bmatrix}V_2\\-I_2\\end{bmatrix}|Two-port convention shown
+Y parameters|I_1=Y_{11}V_1+Y_{12}V_2|Admittance two-port
+Reciprocity condition|Z_{12}=Z_{21}|Reciprocal two-port
+Laplace impedance capacitor|Z_C=1/(sC)|Zero initial condition
+Laplace impedance inductor|Z_L=sL|Zero initial condition
+`],
 'Signals and Systems': ['fourier', R`Convolution|y(t)=\int_{-\infty}^{\infty}x(\tau)h(t-\tau)d\tau|Output of an LTI system
 Fourier series|c_n=\frac{1}{T}\int_Tx(t)e^{-jn\omega_0t}dt|Periodic signals
 Fourier transform|X(f)=\int_{-\infty}^{\infty}x(t)e^{-j2\pi ft}dt|Signal to spectrum
@@ -210,7 +245,24 @@ Laplace transform|X(s)=\int_0^{\infty}x(t)e^{-st}dt|One sided
 Sampling|f_s>2f_{max}|Avoid aliasing
 z transform|X(z)=\sum_{n=-\infty}^{\infty}x[n]z^{-n}|Discrete time
 DFT|X[k]=\sum_{n=0}^{N-1}x[n]e^{-j2\pi kn/N}|N point spectrum
-Group delay|\tau_g=-\frac{d\phi}{d\omega}|Delay of the envelope`],
+Group delay|\tau_g=-\frac{d\phi}{d\omega}|Delay of the envelope
+Unit impulse|\\delta(t)=0\\ (t\\ne0),\\quad\\int_{-\\infty}^{\\infty}\\delta(t)dt=1|Continuous-time impulse
+Unit step|u(t)=1\\ (t>0),\\quad du/dt=\\delta(t)|Step and impulse relation
+Impulse response output|y(t)=x(t)*h(t)|LTI system
+Convolution sum|y[n]=\\sum_{k=-\\infty}^{\\infty}x[k]h[n-k]|Discrete-time LTI
+Time shift Fourier|x(t-t_0)\\leftrightarrow X(f)e^{-j2\\pi ft_0}|Fourier transform pair
+Frequency shift Fourier|x(t)e^{j2\\pi f_0t}\\leftrightarrow X(f-f_0)|Modulation property
+Derivative property|dx/dt\\leftrightarrow j2\\pi fX(f)|When boundary terms vanish
+Parseval discrete|\\sum_n|x[n]|^2=\\frac1N\\sum_k|X[k]|^2|N-point DFT convention
+Nyquist frequency|f_N=f_s/2|Highest unaliased frequency
+Alias frequency|f_{alias}=|f-kf_s| |Choose integer k folding into Nyquist band
+Z transform inverse|x[n]=\\frac{1}{2\\pi j}\\oint X(z)z^{n-1}dz|Contour in ROC
+FIR transfer function|H(z)=\\sum_{k=0}^{M}b_kz^{-k}|Finite impulse response
+IIR transfer function|H(z)=\\frac{\\sum_{k=0}^{M}b_kz^{-k}}{1+\\sum_{k=1}^{N}a_kz^{-k}}|Recursive filter
+First-order system|H(s)=1/(1+s\\tau)|Single pole low-pass
+Bandwidth relation|BW=f_H-f_L|Half-power frequencies
+Pole-zero response|H(s)=K\\frac{\\prod_i(s-z_i)}{\\prod_k(s-p_k)}|Rational LTI system
+`],
 'Electronic Devices': ['flow', R`Fermi-Dirac|f(E)=\frac{1}{1+e^{(E-E_F)/kT}}|Chance a state is filled
 Mass action|np=n_i^2|Thermal equilibrium
 Carrier concentration|n=n_ie^{(E_F-E_i)/kT}|Set by the Fermi level
@@ -227,7 +279,24 @@ MOSFET triode|I_D=\mu_nC_{ox}\frac{W}{L}[(V_{GS}-V_T)V_{DS}-\frac{V_{DS}^2}{2}]|
 MOSFET saturation|I_D=\frac{1}{2}\mu_nC_{ox}\frac{W}{L}(V_{GS}-V_T)^2|Saturation: VDS ≥ VGS − VT, ignoring channel-length modulation
 MOSFET overdrive voltage|V_{OV}=V_{GS}-V_T|Gate voltage above threshold
 MOSFET boundary voltage|V_{DS,sat}=V_{GS}-V_T=V_{OV}|Boundary between triode and saturation
-Photon absorption|\lambda\leq\frac{hc}{E_g}|LED and photodiode`],
+Photon absorption|\lambda\leq\frac{hc}{E_g}|LED and photodiode
+Drift current density|J_{n,drift}=qn\\mu_nE,\\quad J_{p,drift}=qp\\mu_pE|Electric-field driven
+Diffusion current density|J_n=qD_n\\frac{dn}{dx},\\quad J_p=-qD_p\\frac{dp}{dx}|Carrier concentration gradient
+Einstein relation|D_n/\\mu_n=D_p/\\mu_p=kT/q|Nondegenerate semiconductor
+Continuity equation electrons|\\frac{\\partial n}{\\partial t}=\\frac1q\\nabla\\cdot J_n+G_n-R_n|Electron conservation
+Continuity equation holes|\\frac{\\partial p}{\\partial t}=-\\frac1q\\nabla\\cdot J_p+G_p-R_p|Hole conservation
+Conductivity and resistivity|\\sigma=q(n\\mu_n+p\\mu_p),\\quad\\rho=1/\\sigma|Uniform semiconductor
+Intrinsic concentration|n_i^2=N_CN_Ve^{-E_g/kT}|Nondegenerate semiconductor
+Fermi potential|\\phi_F=V_T\\ln(N_A/n_i)|p-type substrate magnitude
+Depletion capacitance|C_j=\\epsilon A/W|Abrupt junction small signal
+Diode thermal voltage|V_T=kT/q|About 25.9 mV at room temperature
+BJT current gain|\\beta=I_C/I_B,\\quad\\alpha=I_C/I_E|Forward active region
+BJT collector current|I_C=I_Se^{V_{BE}/V_T}|Forward active approximation
+BJT transconductance|g_m=I_C/V_T|Small-signal model
+BJT input resistance|r_\\pi=\\beta/g_m|Hybrid-pi model
+Diffusion length|L_n=\\sqrt{D_n\\tau_n}|Electron minority carrier
+Photodiode responsivity|R_\\lambda=I_{ph}/P_{opt}|At a specified wavelength
+`],
 'Analog Circuits': ['wave', R`Full wave average|V_{dc}=\frac{2V_m}{\pi}|Rectifier
 Transconductance|g_m=\frac{I_C}{V_T}|BJT small signal
 Input resistance|r_\pi=\frac{\beta}{g_m}|BJT small signal
@@ -238,7 +307,24 @@ Inverting op-amp|\frac{v_o}{v_i}=-\frac{R_f}{R_{in}}|Ideal
 Non-inverting op-amp|\frac{v_o}{v_i}=1+\frac{R_f}{R_1}|Ideal
 Integrator|v_o=-\frac{1}{RC}\int v_idt|Op-amp
 Negative feedback|A_f=\frac{A}{1+A\beta}|Trades gain for stability
-Wien oscillator|f=\frac{1}{2\pi RC}|Gain of 3`],
+Wien oscillator|f=\frac{1}{2\pi RC}|Gain of 3
+Inverting amplifier|A_v=-R_f/R_{in}|Ideal op-amp with negative feedback
+Non-inverting amplifier|A_v=1+R_f/R_1|Ideal op-amp
+Summing amplifier|v_o=-R_f\\sum_k(v_k/R_k)|Inverting weighted summer
+Differentiator|v_o=-R_fC\\,dv_i/dt|Ideal op-amp differentiator
+Integrator transfer|H(s)=-1/(sRC)|Ideal inverting integrator
+Op-amp bandwidth|f_1f_2=GBW|Single-pole gain-bandwidth approximation
+Slew rate|SR=\\max|dv_o/dt||Large-signal output limit
+CMRR in dB|CMRR_{dB}=20\\log_{10}|A_d/A_{cm}||Differential amplifier
+BJT voltage gain|A_v\\approx-g_m(R_C\\parallel R_L)|Common-emitter midband
+MOSFET transconductance|g_m=2I_D/V_{OV}|Long-channel saturation
+Source follower gain|A_v\\approx g_mR_S/(1+g_mR_S)|Unloaded small-signal approximation
+RC cutoff frequency|f_c=1/(2\\pi RC)|First-order low-pass or high-pass
+Full-wave ripple frequency|f_r=2f_{line}|Full-wave rectifier
+Rectifier efficiency|\\eta=P_{dc}/P_{ac}|Power conversion efficiency
+Wien bridge condition|\\omega_0=1/RC|Equal R and C arms
+Barkhausen criterion||A(j\\omega)\\beta(j\\omega)|=1,\\quad\\angle A\\beta=2\\pi m|Oscillation start condition
+`],
 'Digital Circuits': ['box', R`De Morgan|\overline{A\cdot B}=\overline{A}+\overline{B}|Break the bar
 Consensus|AB+\overline{A}C+BC=AB+\overline{A}C|Remove the extra term
 Full adder sum|S=A\oplus B\oplus C|Parity of inputs
@@ -246,7 +332,29 @@ Full adder carry|C_o=AB+C(A\oplus B)|Carry out
 JK flip-flop|Q^+=J\overline{Q}+\overline{K}Q|Next state
 Setup timing|T_{clk}\geq t_{cq}+t_{pd}+t_{su}|Maximum clock
 Data converter step|LSB=\frac{V_{ref}}{2^n}|Resolution
-Pipeline speedup|S=\frac{nk}{k+n-1}|k stages, n instructions`],
+Pipeline speedup|S=\frac{nk}{k+n-1}|k stages, n instructions
+Binary fraction|N=\\sum_{i=-m}^{n}b_i2^i|Positional binary representation
+Two complement range|-2^{n-1}\\leq N\\leq2^{n-1}-1|Signed n-bit integer
+Boolean absorption|A+AB=A,\\quad A(A+B)=A|Boolean algebra
+XOR identity|A\\oplus B=\\bar AB+A\\bar B|Exclusive OR
+Half adder|S=A\\oplus B,\\quad C=AB|Two input bits
+Full adder carry|C_{out}=AB+AC_{in}+BC_{in}|Three input bits
+Multiplexer output|Y=\\bar SA+SB|2:1 mux
+Decoder outputs|Y_i=1\\text{ for selected minterm }i|One-hot decoder
+SR latch forbidden state|S=R=1|Active-high NOR latch
+D flip-flop|Q^+=D|At active clock edge
+T flip-flop|Q^+=T\\oplus Q|Toggle when T=1
+JK flip-flop|Q^+=J\\bar Q+\\bar KQ|Characteristic equation
+Counter modulus|N=2^n|n-bit binary counter
+Counter frequency division|f_{out}=f_{clk}/2^n|Divide-by-2 chain
+Setup and hold|t_{setup},\\quad t_{hold}|Input stability around active clock edge
+Critical path clock|T_{clk}\\geq t_{cq}+t_{comb}+t_{setup}|No pipelining overhead
+ADC quantization step|\\Delta=V_{FS}/2^n|n-bit unipolar ideal ADC
+Quantization error bound||e_q|\\leq\\Delta/2|Ideal uniform quantizer
+DAC output|V_o=V_{ref}\\sum_{k=1}^{n}b_k2^{-k}|Ideal unipolar binary DAC
+SRAM cell|6-transistor latch cell|Static memory bit implementation
+DRAM refresh|Q=C V|Stored charge leaks and needs refresh
+`],
 'Control Systems': ['spring', R`Closed loop|T(s)=\frac{G(s)}{1+G(s)H(s)}|Negative feedback
 Mason’s formula|T=\frac{\sum_kP_k\Delta_k}{\Delta}|Signal flow graph
 Second order|T(s)=\frac{\omega_n^2}{s^2+2\zeta\omega_ns+\omega_n^2}|Standard form
@@ -257,7 +365,23 @@ Final value|e_{ss}=\lim_{s\to0}sE(s)|Stable systems
 Nyquist criterion|Z=N+P|N clockwise encirclements
 PID controller|G_c=K_p+\frac{K_i}{s}+K_ds|Three actions
 State equation|\dot{x}=Ax+Bu|y = Cx + Du
-Transfer matrix|G(s)=C(sI-A)^{-1}B+D|From state space`],
+Transfer matrix|G(s)=C(sI-A)^{-1}B+D|From state space
+Characteristic equation|1+G(s)H(s)=0|Closed-loop poles
+Routh first-column condition|\text{No sign changes}|All first-column entries nonzero for basic test
+Steady-state error|e_{ss}=\\lim_{s\\to0}sR(s)/(1+G(s)H(s))|Final value theorem conditions apply
+Position error constant|K_p=\\lim_{s\\to0}G(s)H(s)|Unity feedback type analysis
+Velocity error constant|K_v=\\lim_{s\\to0}sG(s)H(s)|Unity feedback type analysis
+Acceleration error constant|K_a=\\lim_{s\\to0}s^2G(s)H(s)|Unity feedback type analysis
+Bode magnitude|20\\log_{10}|G(j\\omega)|\\text{ dB}|Frequency response
+Gain margin|GM=1/|G(j\\omega_{pc})H(j\\omega_{pc})||At phase crossover
+Phase margin|PM=180^\\circ+\\angle GH|At gain crossover
+Root locus angle|\\angle G(s)H(s)=(2k+1)180^\\circ|Points on root locus
+Root locus magnitude|K=1/|G(s)H(s)||At a root-locus point
+Routh Hurwitz cubic|a_2a_1>a_3a_0|For s^3+a3s^2+a2s+a1s+a0 with positive coefficients
+Controllability matrix|\\mathcal C=[B\\ AB\\ A^2B\\cdots A^{n-1}B]|Full rank means controllable
+Observability matrix|\\mathcal O=[C;CA;CA^2;\\cdots;CA^{n-1}]|Full rank means observable
+State transition matrix|\\Phi(t)=e^{At}|LTI state model
+`],
 'Communication': ['wave', R`AM signal|s(t)=A_c(1+\mu\cos\omega_mt)\cos\omega_ct|Single tone
 AM power|P_t=P_c(1+\frac{\mu^2}{2})|Carrier plus sidebands
 Carson’s rule|B\approx2(\Delta f+f_m)|FM bandwidth
@@ -267,7 +391,29 @@ Channel capacity|C=B\log_2(1+\frac{S}{N})|Shannon
 PCM noise|SQNR=6.02n+1.76|In dB, sine input
 BPSK error|P_e=Q(\sqrt{\frac{2E_b}{N_0}})|White noise
 Autocorrelation|R_X(\tau)=E[X(t)X(t+\tau)]|Stationary process
-Output spectrum|S_Y(f)=|H(f)|^2S_X(f)|Through an LTI system`],
+Output spectrum|S_Y(f)=|H(f)|^2S_X(f)|Through an LTI system
+DSB-SC signal|s(t)=A_m\\cos\\omega_mt\\cos\\omega_ct|Single-tone product modulation
+AM modulation index|\\mu=(A_{max}-A_{min})/(A_{max}+A_{min})|Envelope measurement
+FM modulation index|\\beta=\\Delta f/f_m|Single-tone FM
+FM bandwidth Carson|B_T\\approx2(\\Delta f+f_m)|Carson rule
+PM instantaneous phase|\\theta_i(t)=\\omega_ct+k_pm(t)|Phase modulation
+Q function|Q(x)=\\frac1{\\sqrt{2\\pi}}\\int_x^\\infty e^{-u^2/2}du|Gaussian tail probability
+BPSK bit error|P_b=Q(\\sqrt{2E_b/N_0})|Coherent detection in AWGN
+QPSK symbol error|P_s=2Q(\\sqrt{E_s/N_0})-Q^2(\\sqrt{E_s/N_0})|Coherent Gray mapping symbol error expression
+Matched filter|h(t)=k s(T-t)|Maximum output SNR at sampling time
+Maximum output SNR|SNR_{max}=2E/N_0|Real signal, two-sided AWGN convention
+PCM bit rate|R_b=n f_s|n bits per sample
+Quantization SNR|SQNR_{dB}\approx6.02n+1.76|Uniform quantizer, full-scale sinusoid
+Nyquist bandwidth|B_{min}=R_s/2|Ideal zero-ISI baseband signaling
+Raised cosine bandwidth|B=(1+\\alpha)R_s/2|Roll-off factor alpha
+Shannon-Hartley|C=B\\log_2(1+S/N)|AWGN channel
+Binary entropy|H_b(p)=-p\\log_2p-(1-p)\\log_2(1-p)|Binary source
+Hamming code parity bits|2^r\\geq m+r+1|m data bits and r parity bits
+Minimum distance correction|t=\\lfloor(d_{min}-1)/2\\rfloor|Correctable errors
+CRC polynomial division|T(x)=x^rM(x)+R(x)|Remainder appended to message
+MAP detector|\\hat x=\\arg\\max_x P(x|y)|Maximum a posteriori
+ML detector|\\hat x=\\arg\\max_x p(y|x)|Maximum likelihood
+`],
 'Electromagnetics': ['loops', R`Gauss’s law|\nabla\cdot\vec{D}=\rho_v|Charge is the source
 Faraday’s law|\nabla\times\vec{E}=-\frac{\partial\vec{B}}{\partial t}|Induction
 Ampere-Maxwell|\nabla\times\vec{H}=\vec{J}+\frac{\partial\vec{D}}{\partial t}|Current and displacement
@@ -278,7 +424,45 @@ Standing wave ratio|VSWR=\frac{1+|\Gamma|}{1-|\Gamma|}|Mismatch
 Line input impedance|Z_{in}=Z_0\frac{Z_L+jZ_0\tan\beta l}{Z_0+jZ_L\tan\beta l}|Lossless line
 Waveguide cutoff|f_c=\frac{c}{2}\sqrt{(\frac{m}{a})^2+(\frac{n}{b})^2}|Air filled rectangular
 Numerical aperture|NA=\sqrt{n_1^2-n_2^2}|Optical fibre
-Friis equation|P_r=P_tG_tG_r(\frac{\lambda}{4\pi R})^2|Free space link`],
+Friis equation|P_r=P_tG_tG_r(\frac{\lambda}{4\pi R})^2|Free space link
+Coulomb law|\\vec F=\\frac{q_1q_2}{4\\pi\\epsilon_0r^2}\\hat r|Point charges in vacuum
+Electric field|\\vec E=\\vec F/q_0|Force per unit test charge
+Electric potential|V_B-V_A=-\\int_A^B\\vec E\\cdot d\\vec l|Potential difference
+Electric flux|\\Phi_E=\\int_S\\vec E\\cdot d\\vec A|Flux through surface
+Gauss integral law|\\oint_S\\vec D\\cdot d\\vec A=Q_{free}|Free charge form
+Capacitance|C=Q/V|Definition
+Parallel plate capacitance|C=\\epsilon A/d|Neglect fringing
+Capacitor energy|W_e=CV^2/2|Stored energy
+Biot-Savart|d\\vec H=\\frac{I d\\vec l\\times\\hat r}{4\\pi r^2}|Steady current
+Ampere law|\\oint\\vec H\\cdot d\\vec l=I_{enc}|Magnetostatics
+Magnetic force|\\vec F=q(\\vec E+\\vec v\\times\\vec B)|Lorentz force
+Faraday integral law|\\oint\\vec E\\cdot d\\vec l=-d\\Phi_B/dt|Induced emf
+Displacement current|I_d=d\\Phi_D/dt|Maxwell correction
+Continuity equation|\\nabla\\cdot\\vec J=-\\partial\\rho_v/\\partial t|Charge conservation
+Wave impedance|\\eta=\\sqrt{\\mu/\\epsilon}|Uniform plane wave
+Intrinsic impedance vacuum|\\eta_0=120\\pi\\,\\Omega|Free space
+Wave number|k=\\omega\\sqrt{\\mu\\epsilon}|Lossless medium
+Phase velocity|v_p=\\omega/k=1/\\sqrt{\\mu\\epsilon}|Lossless medium
+Group velocity|v_g=d\\omega/dk|Dispersive wave
+Reflection coefficient|\\Gamma=(Z_L-Z_0)/(Z_L+Z_0)|At load
+VSWR|S=(1+|\\Gamma|)/(1-|\\Gamma|)|Standing wave ratio
+Return loss|RL=-20\\log_{10}|\\Gamma|\\text{ dB}|At load
+Transmission line telegrapher equation|dV/dz=-(R+j\\omega L)I|Sinusoidal steady state
+Transmission line current equation|dI/dz=-(G+j\\omega C)V|Sinusoidal steady state
+Propagation constant|\\gamma=\\sqrt{(R+j\\omega L)(G+j\\omega C)}|General line
+Characteristic impedance|Z_0=\\sqrt{(R+j\\omega L)/(G+j\\omega C)}|General line
+Lossless line input impedance|Z_{in}=Z_0\\frac{Z_L+jZ_0\\tan\\beta l}{Z_0+jZ_L\\tan\\beta l}|Line length l
+Quarter wave transformer|Z_t=\\sqrt{Z_0Z_L}|Real load match
+ABCD S conversion|S_{11}=\\frac{A+B/Z_0-CZ_0-D}{A+B/Z_0+CZ_0+D}|Equal reference impedances
+Smith chart reflection relation|z=(1+\\Gamma)/(1-\\Gamma)|Normalized impedance
+Rectangular guide cutoff|f_{c,mn}=\\frac{1}{2\\sqrt{\\mu\\epsilon}}\\sqrt{(m/a)^2+(n/b)^2}|TE/TM mode
+Guide wavelength|\\lambda_g=\\lambda/\\sqrt{1-(f_c/f)^2}|Above cutoff
+Waveguide group velocity|v_g=v\\sqrt{1-(f_c/f)^2}|Ideal guide
+Skin depth|\\delta=\\sqrt{2/(\\omega\\mu\\sigma)}|Good conductor
+Optical fibre NA|NA=\\sqrt{n_1^2-n_2^2}|Step index fibre in air
+Friis equation|P_r=P_tG_tG_r(\\lambda/(4\\pi R))^2|Free space far field
+Dipole radiation resistance|R_r=80\\pi^2(l/\\lambda)^2|Short dipole approximation
+`],
 'General Aptitude': ['gas', R`Compound interest|A=P(1+\frac{r}{100})^n|Growth
 Average speed|v_{avg}=\frac{2uw}{u+w}|Equal distances at speeds u and w
 Time and work|T=\frac{ab}{a+b}|Working together

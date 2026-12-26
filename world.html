@@ -1,0 +1,297 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ALIOTH World</title>
+<style>
+body{margin:0;background:#000;color:#fff;font:15px system-ui;overflow:hidden}
+canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none}
+#ui{position:fixed;left:8px;right:8px;bottom:8px;background:#12081eee;border:1px solid #a050ff;border-radius:18px;padding:12px}
+#say{min-height:3em;margin:0 0 6px}input{width:100%}
+button{background:linear-gradient(120deg,#e5093f,#2350d8);color:#fff;border:0;border-radius:10px;padding:11px;font-weight:700;flex:1}
+.row{display:flex;gap:6px}
+</style>
+<canvas></canvas>
+<a href="index.html#home" style="position:fixed;left:8px;top:8px;z-index:9;color:#fff;background:#2350d8;border-radius:10px;padding:9px 13px;text-decoration:none">⌂</a>
+<div id="ui"><p id="say"></p><label id="lab"></label><input type="range" id="val"><div class="row"><button id="why">Show where it comes from</button></div><div class="row" style="margin-top:6px"><button id="prev">◀ Walk back</button><button id="voice">🔇 Voice</button><button id="next">Walk on ▶</button></div></div>
+<script>
+const cv = document.querySelector('canvas'), g = cv.getContext('2d'), $ = id => document.getElementById(id);
+const {sin, cos, PI, max, min, hypot, sqrt, exp} = Math;
+let list = [], W, H, F, cam = [0, 4, -8], yaw = 0, pitch = .45;
+
+// ---------- tiny 3D engine ----------
+function view([x, y, z]) {
+  x -= cam[0]; y -= cam[1]; z -= cam[2];
+  const a = x * cos(yaw) - z * sin(yaw), b = x * sin(yaw) + z * cos(yaw);
+  return [a, y * cos(pitch) + b * sin(pitch), b * cos(pitch) - y * sin(pitch)];
+}
+const screen = p => [W / 2 + p[0] * F / p[2], H * .34 - p[1] * F / p[2]];
+function face(pts, color, light) {
+  const v = pts.map(view);
+  if (v.some(p => p[2] < .4)) return;
+  if (light === undefined) {
+    const [a, b, c] = pts, u = b.map((n, i) => n - a[i]), w = c.map((n, i) => n - a[i]);
+    const n = [u[1]*w[2]-u[2]*w[1], u[2]*w[0]-u[0]*w[2], u[0]*w[1]-u[1]*w[0]];
+    light = .35 + .65 * Math.abs(n[0]*.4 + n[1]*.8 - n[2]*.45) / (hypot(...n) || 1);
+  }
+  const fill = `rgb(${color.map(c => min(255, c * light) | 0)})`;
+  list.push([v.reduce((s, p) => s + p[2], 0) / v.length, () => {
+    g.beginPath(); v.forEach(p => g.lineTo(...screen(p))); g.closePath();
+    g.fillStyle = g.strokeStyle = fill; g.lineWidth = 1; g.fill(); g.stroke();
+  }]);
+}
+function box([x, y, z], [w, h, d], c) {
+  const p = i => [x + (i & 1 ? w : -w) / 2, y + (i & 2 ? h : -h) / 2, z + (i & 4 ? d : -d) / 2];
+  [[0,1,3,2],[4,5,7,6],[0,1,5,4],[2,3,7,6],[0,2,6,4],[1,3,7,5]].forEach(f => face(f.map(p), c));
+}
+function cyl(a, b, r, c, n = 14) {
+  const d = b.map((v, i) => v - a[i]), L = hypot(...d) || 1, k = d.map(v => v / L);
+  let u = Math.abs(k[1]) > .9 ? [1, 0, 0] : [0, 1, 0];
+  u = [k[1]*u[2]-k[2]*u[1], k[2]*u[0]-k[0]*u[2], k[0]*u[1]-k[1]*u[0]];
+  const ul = hypot(...u); u = u.map(v => v / ul);
+  const w = [k[1]*u[2]-k[2]*u[1], k[2]*u[0]-k[0]*u[2], k[0]*u[1]-k[1]*u[0]];
+  const ring = (p, i) => p.map((v, j) => v + r * (u[j] * cos(i / n * 2 * PI) + w[j] * sin(i / n * 2 * PI)));
+  for (let i = 0; i < n; i++) face([ring(a, i), ring(b, i), ring(b, i + 1), ring(a, i + 1)], c);
+  for (const e of [a, b]) face([...Array(n)].map((_, i) => ring(e, i)), c);
+}
+function ball(p, r, c, glow = 0) {
+  const v = view(p); if (v[2] < .4) return;
+  list.push([v[2], () => {
+    const [x, y] = screen(v), s = r * F / v[2], gr = g.createRadialGradient(x - s/3, y - s/3, 0, x, y, s);
+    gr.addColorStop(0, c[0] < 20 ? '#000' : '#fff'); gr.addColorStop(.35, `rgb(${c})`); gr.addColorStop(1, `rgb(${c.map(n => n * .4)})`);
+    g.shadowBlur = glow; g.shadowColor = `rgb(${c})`;
+    g.fillStyle = gr; g.beginPath(); g.arc(x, y, s, 0, 7); g.fill(); g.shadowBlur = 0;
+  }]);
+}
+
+// ---------- real components ----------
+const COPPER = [220, 130, 60], SILVER = [190, 200, 215], BLACK = [35, 35, 42];
+const CODE = [[20,20,20],[120,70,30],[220,30,30],[255,130,0],[240,220,0],[20,160,60],[30,80,220],[150,60,200],[130,130,130],[250,250,250]];
+function resistor([x, y, z], ohm) {
+  cyl([x-.6, y, z], [x+.6, y, z], .2, [215, 180, 130]);
+  let e = 0, v = Math.round(ohm); while (v >= 100) { v = Math.round(v / 10); e++; }
+  [v / 10 | 0, v % 10, e].forEach((d, i) => cyl([x-.38+i*.22, y, z], [x-.28+i*.22, y, z], .215, CODE[d]));
+  cyl([x+.34, y, z], [x+.44, y, z], .215, [212, 170, 40]);
+}
+function battery([x, y, z]) { cyl([x, y, z-.55], [x, y, z+.35], .28, BLACK); cyl([x, y, z+.35], [x, y, z+.6], .285, [220, 150, 40]); cyl([x, y, z+.6], [x, y, z+.72], .09, SILVER); }
+function capacitor([x, y, z]) { cyl([x, y, z], [x, y+1, z], .36, [30, 70, 170]); cyl([x, y+1, z], [x, y+1.04, z], .33, SILVER); box([x, y+.5, z-.37], [.12, .9, .04], SILVER); }
+function led([x, y, z], b) { cyl([x, y, z], [x, y+.25, z], .24, [150, 20, 30]); ball([x, y+.4, z], .23, [80 + 175 * min(1, b), 30, 40], 60 * min(1, b)); }
+function transistor([x, y, z]) { [-.2, 0, .2].forEach(d => cyl([x+d, y, z], [x+d, y+.45, z], .035, SILVER, 6)); cyl([x, y+.45, z], [x, y+1.05, z], .34, BLACK); box([x, y+.75, z-.33], [.5, .5, .08], [55, 55, 62]); }
+function coil([x, y, z]) { let p; for (let i = 0; i <= 90; i++) { const q = [x-.7+i/64, y+.28*cos(i/10*2*PI), z+.28*sin(i/10*2*PI)]; if (p) cyl(p, q, .05, COPPER, 5); p = q; } }
+
+// wire loop on the bench; electrons flow along it
+function loop(z0, flow, t) {
+  const P = [[-2,1.2,z0-.9],[2,1.2,z0-.9],[2,1.2,z0+.9],[-2,1.2,z0+.9]];
+  P.forEach((a, i) => { const b = P[(i+1) % 4]; for (let s = 0; s < 6; s++) cyl(a.map((v, j) => v + (b[j]-v) * s / 6), a.map((v, j) => v + (b[j]-v) * (s+1) / 6), .045, COPPER, 5); });
+  if (!flow) return;
+  for (let i = 0; i < 18; i++) {
+    let s = ((i / 18 + t * flow) % 1 + 1) % 1 * 11.6, k = 0;
+    const len = [4, 1.8, 4, 1.8]; while (s > len[k]) s -= len[k++];
+    ball(P[k].map((v, j) => v + (P[(k+1) % 4][j] - v) * s / len[k]), .085, [70, 200, 255], 14);
+  }
+}
+
+// ---------- stations: each equation comes out of a real circuit ----------
+const fx = (n, d = 2) => +n.toFixed(d);
+let STOPS = [
+{name: 'Ohm’s law', intro: 'Welcome. Watch the blue charges leave the battery and pass through this resistor.', knob: ['Resistance (ohm)', 100, 1000, 330],
+ run(R, z, t) { const I = 9 / R; loop(z, I * 4, t); battery([-2,1.3,z]); resistor([0,1.2,z-.9], R); return `I = 9 V ÷ ${R|0} Ω = ${fx(I*1000,1)} mA`; },
+ steps: [['The battery gives every coulomb 9 joules: V = 9 V', [-2,1.6,0]], ['The resistor resists the flow. Its colour bands show R', [0,1.4,-.9]], ['Double the push, double the flow: V = I R', [1,1.2,.9]], ['So the current is I = V / R', [2,1.2,0]]]},
+{name: 'LED and KVL', intro: 'Now a light. Lower the resistance and see it glow brighter.', knob: ['Resistance (ohm)', 220, 2200, 470],
+ run(R, z, t) { const I = 7 / R; loop(z, I * 6, t); battery([-2,1.3,z]); resistor([-.7,1.2,z-.9], R); led([1,1.2,z-.9], I / .025); return `I = (9 − 2) ÷ ${R|0} = ${fx(I*1000,1)} mA`; },
+ steps: [['Battery raises the voltage by 9 V', [-2,1.6,0]], ['The LED drops about 2 V', [1,1.7,-.9]], ['The resistor takes the rest: I R', [-.7,1.4,-.9]], ['Around a loop, rises equal drops: 9 = I R + 2', [0,1.2,.9]], ['Rearrange: I = (9 − 2) / R', [2,1.2,0]]]},
+{name: 'RC charging', intro: 'This blue can is a capacitor. Watch it fill, fast at first and then slowly.', knob: ['Resistance (kilo ohm), C = 100 µF', 2, 20, 10],
+ run(R, z, t) { const tau = R * .1, s = t % (5 * tau), q = 1 - exp(-s / tau); loop(z, (1 - q) * .3, t); battery([-2,1.3,z]); resistor([0,1.2,z-.9], R * 1000); capacitor([2,1.2,z]); for (let i = 0; i < q * 10; i++) ball([2.6, 1.3 + i * .1, z], .06, [255, 60, 90], 10); return `τ = RC = ${fx(tau)} s,  v = ${fx(9*q,1)} V`; },
+ steps: [['Loop rule: V = i R + v', [0,1.4,-.9]], ['Capacitor current is how fast charge piles up: i = C dv/dt', [2,2.3,0]], ['Put it together: R C dv/dt + v = V', [0,1.2,.9]], ['Solving gives v(t) = V (1 − e^(−t/RC))', [2,1.8,0]]]},
+{name: 'Transistor', intro: 'A transistor. A tiny base current controls a much bigger collector current.', knob: ['Input voltage (V), β = 100', 0, 5, 1.5],
+ run(V, z, t) { const ib = max(0, (V - .7) / 1e4), ic = min(100 * ib, .0088); loop(z, ic * 40, t); battery([-2,1.3,z]); resistor([-.8,1.2,z-.9], 1000); led([.5,1.2,z-.9], ic / .0088); transistor([2,1.2,z]); resistor([2.9,1.2,z-.9], 10000); cyl([2,1.3,z], [2.9,1.2,z-.9], .04, COPPER); return `I_B = ${fx(ib*1e6,0)} µA, I_C = ${fx(ic*1000,1)} mA: ${!ib ? 'cutoff' : ic < .0088 ? 'active' : 'saturation'}`; },
+ steps: [['Base loop: V_in = I_B × 10 kΩ + 0.7 V', [2.9,1.4,-.9]], ['So I_B = (V_in − 0.7) / 10 kΩ', [2,1.6,0]], ['In the active region I_C = β I_B', [2,2.2,0]], ['The 1 kΩ resistor limits it: at most (9 − 0.2) / 1 kΩ', [-.8,1.4,-.9]]]},
+{name: 'LC resonance', intro: 'A coil and a capacitor pass energy back and forth, like a swing.', knob: ['Capacitance (µF), L = 10 mH', 1, 10, 4],
+ run(C, z, t) { const f = 1 / (2 * PI * sqrt(.01 * C * 1e-6)), w = 20 / sqrt(C); loop(z, 0, t); coil([0,1.45,z-.9]); capacitor([2,1.2,z]); for (let i = 0; i < 16; i++) ball([2 * cos(w*t/2) ** 2 + (i % 4) * .12 - .2, 2.3 + (i / 4 | 0) * .12, z - .9 * sin(w*t/2) ** 2], .07, [255, 200, 60], 14); return `f = 1 / (2π√(LC)) = ${fx(f,0)} Hz (slowed)`; },
+ steps: [['Coil: v = L di/dt', [0,1.8,-.9]], ['Capacitor: i = −C dv/dt', [2,2.3,0]], ['Combine: d²v/dt² = −v / (LC)', [1,1.2,.9]], ['That is a swing, so ω = 1/√(LC) and f = ω/2π', [0,2.4,0]]]},
+{name: 'Black hole', intro: 'At the end of the hall is a black hole. Make it heavier and watch it grow.', knob: ['Mass (in Suns)', 1, 50, 10],
+ run(M, z, t) { const r = .4 + M / 45; for (let i = 0; i < 320; i++) { const a = i * .7 + t * (1 + i % 3 * .3), d = r * 1.5 + (i % 9) * .16; ball([d * cos(a), 2.4 + d * sin(a) * .22, z + d * sin(a)], .05, [255, 120 + i % 9 * 12, 40], 8); } ball([0, 2.4, z], r * 1.3, [8, 0, 14], 70); return `r_s = 2GM/c² = ${fx(2.95 * M,0)} km`; },
+ steps: [['To escape a mass you need speed v = √(2GM/r)', [2,2.4,0]], ['Nothing is faster than light, so set v = c', [0,3.6,0]], ['Solve for r: r_s = 2GM/c². Newton’s shortcut matches Einstein here', [-2,2.4,0]]]}
+];
+
+// ---------- the guide, the hall, the walk ----------
+let at = 0, gz = -2, step = -1, born = 0, voice = false, arrived = false, value, zoom = 1, drag = null, turn = 0;
+function speak(text) { $('say').textContent = text; if (voice && window.speechSynthesis) { speechSynthesis.cancel(); speechSynthesis.speak(new SpeechSynthesisUtterance(text)); } }
+function go(i) {
+  at = (i + STOPS.length) % STOPS.length; step = -1; arrived = false;
+  const [label, lo, hi, start] = STOPS[at].knob, k = $('val');
+  $('lab').textContent = label; k.min = lo; k.max = hi; k.step = (hi - lo) / 100; k.value = start;
+  $('why').textContent = 'Show where it comes from'; speak('Follow me to ' + STOPS[at].name + '.');
+}
+$('next').onclick = () => go(at + 1); $('prev').onclick = () => go(at - 1);
+$('voice').onclick = e => { voice = !voice; e.target.textContent = voice ? '🔊 Voice' : '🔇 Voice'; speak($('say').textContent); };
+$('why').onclick = () => {
+  const s = STOPS[at].steps; step = step + 1 >= s.length ? -1 : step + 1; born = performance.now();
+  $('why').textContent = step < 0 ? 'Show where it comes from' : `Next step (${step + 1}/${s.length})`;
+  speak(step < 0 ? STOPS[at].intro : s[step][0]);
+};
+cv.onpointerdown = e => drag = e.clientX; cv.onpointerup = cv.onpointercancel = () => drag = null;
+cv.onpointermove = e => { if (drag !== null) { turn = max(-1, min(1, turn + (e.clientX - drag) * .006)); drag = e.clientX; } };
+cv.ondblclick = () => zoom = zoom === 1 ? .7 : 1;
+
+function guide(x, z, t, walking) {
+  const s = walking ? sin(t * 9) * .3 : 0;
+  for (const d of [-1, 1]) {
+    cyl([x+d*.13, .75, z], [x+d*.13, .08, z+s*d], .09, [40, 60, 140], 7);
+    cyl([x+d*.27, 1.35, z], [x+d*.4, .85, z-s*d], .065, [200, 30, 60], 7);
+  }
+  cyl([x, .72, z], [x, 1.42, z], .23, [220, 35, 65], 10); ball([x, 1.72, z], .25, [235, 180, 140]); ball([x, 1.86, z], .2, [60, 35, 25]);
+}
+let prevT = 0;
+function frame(ms) {
+  requestAnimationFrame(frame);
+  const t = ms / 1000, dt = min(.05, t - prevT); prevT = t;
+  if (cv.width !== innerWidth || cv.height !== innerHeight) { cv.width = innerWidth; cv.height = innerHeight; }
+  W = cv.width; H = cv.height; F = min(W * 1.15, H * .8);
+  const target = at * 16, walking = Math.abs(target - gz) > .05;
+  gz += max(-7 * dt, min(7 * dt, target - gz));
+  if (!walking && !arrived) { arrived = true; speak(STOPS[at].intro); }
+  const stop = STOPS[at], focus = step >= 0 && !walking ? stop.steps[step][1] : [0, 1.5, 0];
+  const dist = (step >= 0 ? 5.6 : 7.2) * zoom;
+  yaw += (turn - yaw) * .1; pitch = .42;
+  const goal = [focus[0] * .45 - sin(yaw) * dist, 4.6 * zoom + .3, gz + focus[2] * .3 - cos(yaw) * dist];
+  cam = cam.map((v, i) => v + (goal[i] - v) * min(1, dt * 4));
+
+  const sky = g.createLinearGradient(0, 0, 0, H); sky.addColorStop(0, theme[2][0]); sky.addColorStop(.6, theme[2][1]); sky.addColorStop(1, '#000');
+  g.fillStyle = sky; g.fillRect(0, 0, W, H);
+  g.fillStyle = '#fff'; for (let i = 0; i < 120; i++) g.fillRect((i * 97.3 + yaw * 200 + 999) % W, (i * 53.7) % (H * .45), 1.5, 1.5);
+
+  list = [];
+  const floor = [];
+  for (let i = -3; i <= 3; i++) for (let j = -3; j <= 7; j++) {
+    const z = (Math.round(gz / 2) + j) * 2, x = i * 2;
+    face([[x-1,0,z-1],[x+1,0,z-1],[x+1,0,z+1],[x-1,0,z+1]], (i + z / 2) & 1 ? theme[3] : theme[4], 1);
+  }
+  floor.push(...list.sort((a, b) => b[0] - a[0])); list = [];
+  for (let n = -1; n <= 3; n++) for (const x of [-5.5, 5.5]) {
+    const z = Math.round(gz / 8) * 8 + n * 8 + 4;
+    theme[5](x, z, t);
+  }
+  const bz = target + 2;
+  if (!stop.open) { box([0,.95,bz], [5.2,.14,2.6], [96, 58, 38]); for (const x of [-2.4, 2.4]) for (const d of [-1.1, 1.1]) box([x,.45,bz+d], [.2,.9,.2], [70, 40, 28]); }
+  value = +$('val').value;
+  const live = stop.run(value, bz, t);
+  guide(walking ? 0 : -3.3, walking ? gz : bz - .6, t, walking);
+  floor.forEach(f => f[1]()); list.sort((a, b) => b[0] - a[0]).forEach(f => f[1]());
+
+  g.textAlign = 'center';
+  const card = (text, x, y, color, size = 16) => {
+    g.font = `700 ${size}px system-ui`;
+    const rows = ['']; text.split(' ').forEach(w => { const n = rows.length - 1, s = (rows[n] + ' ' + w).trim(); if (rows[n] && g.measureText(s).width > W - 50) rows.push(w); else rows[n] = s; });
+    const wide = max(...rows.map(r => g.measureText(r).width)) + 22;
+    x = max(wide / 2 + 5, min(W - wide / 2 - 5, x));
+    g.fillStyle = '#0b0418e8'; g.strokeStyle = color; g.lineWidth = 2; g.shadowColor = color; g.shadowBlur = 18;
+    g.beginPath(); g.rect(x - wide / 2, y - 22, wide, rows.length * 21 + 14); g.fill(); g.stroke(); g.shadowBlur = 0;
+    g.fillStyle = '#fff'; rows.forEach((r, i) => g.fillText(r, x, y + i * 21));
+  };
+  card(`${at + 1}/${STOPS.length}  ${stop.name}`, W / 2, 34, '#2f7bff');
+  if (walking) return;
+  card(live, W / 2, 80, '#ff3b5c', 17);
+  if (step >= 0) {
+    const p = view([focus[0], focus[1], bz + focus[2]]), [x, y] = screen(p), k = min(1, (ms - born) / 700);
+    const ly = y + (150 - y) * k;
+    g.strokeStyle = '#ffc857'; g.lineWidth = 2; g.beginPath(); g.moveTo(x, y); g.lineTo(W / 2, ly); g.stroke();
+    g.beginPath(); g.arc(x, y, 12 + sin(t * 6) * 4, 0, 7); g.stroke();
+    card(stop.steps[step][0], W / 2, ly, '#ffc857');
+  }
+}
+
+// ---------- more worlds ----------
+const BLUE = [40, 100, 220], RED = [220, 50, 70], GOLD = [255, 190, 50];
+function tri(x, z, h, r, c) { for (let i = 0; i < 5; i++) { const p = k => [x + r * cos(k * 1.257), 0, z + r * sin(k * 1.257)]; face([p(i), p(i+1), [x, h, z]], c); } }
+const NEW = {
+pn: {name: 'PN junction', open: 1, intro: 'You are inside silicon. Red holes on the left, blue electrons on the right.', knob: ['Applied voltage (V)', -5, .5, 0],
+ run(V, z, t) { const W0 = sqrt(2.6e-9 * (.695 - V)) * 1e4, d = min(1.7, W0 * 1.4); box([-1.4,.9,z], [2.6,.3,1.6], RED); box([1.4,.9,z], [2.6,.3,1.6], BLUE); box([0,1.1,z], [d,.12,1.7], [200,200,210]); for (let i = 0; i < 40; i++) { const h = i < 20, x = d/2 + .1 + ((i * .37 + sin(t * 2 + i) * .08) % 1 + 1) % 1 * (2.4 - d/2); ball([h ? -x : x, 1.3 + (i % 4) * .2, z + (i % 5 - 2) * .3], .09, h ? [255,70,90] : [70,170,255], 10); } return `Depletion width W = ${fx(W0)} µm`; },
+ steps: [['Carriers cross and recombine, leaving fixed charge behind', [0,1.4,0]], ['Poisson: that charge creates a field and a built-in voltage of 0.7 V', [0,2.2,0]], ['Solving Poisson: W = √(2ε(V_bi − V)(1/N_A + 1/N_D) / q), doping 10¹⁶', [0,1.1,0]]]},
+mos: {name: 'MOSFET', open: 1, intro: 'A MOSFET. Raise the gate voltage and watch a channel open.', knob: ['Gate voltage (V), V_T = 1 V', 0, 5, 2],
+ run(V, z, t) { const on = max(0, V - 1); box([0,.6,z], [5,.6,1.8], [90,60,110]); box([-1.8,1,z], [1.2,.25,1.8], BLUE); box([1.8,1,z], [1.2,.25,1.8], BLUE); box([0,1.25,z], [2.4,.12,1.8], [200,230,240]); box([0,1.45,z], [2.3,.22,1.8], SILVER); if (on) for (let i = 0; i < on * 14; i++) ball([((i * .13 + t * on * .3) % 1) * 3.6 - 1.8, 1.02, z - 1], .07, [80,200,255], 12); return `I_D = ${fx(on * on, 1)} mA ${on ? '(saturation)' : '(off)'}`; },
+ steps: [['Gate, oxide and silicon form a capacitor', [0,1.45,0]], ['Above V_T, charge gathers: Q = C_ox (V_GS − V_T)', [0,1,-.9]], ['Charge times velocity gives I_D = (k/2)(V_GS − V_T)², here k = 2 mA/V²', [1.8,1,0]]]},
+ant: {name: 'Antenna', open: 1, intro: 'A radio tower. Watch the waves leave it.', knob: ['Frequency (MHz)', 100, 1000, 300],
+ run(f, z, t) { cyl([0,0,z], [0,2,z], .1, SILVER); const L = 45 / f * 3; cyl([0,2,z], [0,2+L,z], .06, COPPER); cyl([0,2,z], [0,2-L,z], .06, COPPER); const gap = 300 / f; for (let k = 0; k < 4; k++) { const r = ((t * .7 + k * gap) % (4 * gap)) + .2; for (let i = 0; i < 26; i++) ball([r * cos(i / 26 * 2 * PI), 2, z + r * sin(i / 26 * 2 * PI)], .045, [90,220,255], 8); } return `λ = c / f = ${fx(300 / f)} m, dipole = ${fx(150 / f)} m`; },
+ steps: [['Charges swinging in the rod make changing fields', [0,2.5,0]], ['A wave travels one wavelength each period: λ = c / f', [1.5,2,0]], ['A dipole resonates when its length is about λ/2', [0,2,0]]]},
+am: {name: 'AM radio', open: 1, intro: 'This ribbon of light is a radio wave carrying a message.', knob: ['Modulation index μ', 0, 1.5, .7],
+ run(m, z, t) { for (let i = 0; i < 110; i++) { const x = i / 20 - 2.7, e = 1 + m * cos(2 * x - 2 * t); ball([x, 1.9 + .5 * e * cos(12 * x - 8 * t), z], .06, [255,90,120], 8); ball([x, 1.9 + .5 * e, z], .035, GOLD); } return `P_total = P_c × ${fx(1 + m * m / 2)} ${m > 1 ? '(over modulated!)' : ''}`; },
+ steps: [['The message changes the carrier height: s = (1 + μ cos ω_m t) cos ω_c t', [0,2.6,0]], ['Expanding gives a carrier and two sidebands of height μ/2', [-1.5,1.9,0]], ['Add their powers: P = P_c (1 + μ²/2)', [1.5,1.9,0]]]},
+drone: {name: 'Feedback drone', open: 1, intro: 'This drone tries to reach the gold ring using feedback.', knob: ['Damping ratio ζ', .1, 2, .3],
+ run(Z, z, t) { let y = 0, v = 0; for (let s = t % 8; s > 0; s -= .02) { v += (9 * (1 - y) - 6 * Z * v) * .02; y += v * .02; } const h = .8 + 1.6 * y; for (let i = 0; i < 20; i++) ball([cos(i/20*2*PI), 2.4, z + sin(i/20*2*PI)], .05, GOLD, 8); box([0,h,z], [.8,.2,.5], RED); for (const d of [-.7,.7]) { cyl([0,h,z], [d,h+.1,z], .05, SILVER); cyl([d-.35*cos(t*30),h+.2,z-.35*sin(t*30)], [d+.35*cos(t*30),h+.2,z+.35*sin(t*30)], .03, SILVER, 5); } return `Height ${fx(100 * y, 0)}% of target`; },
+ steps: [['The controller pushes in proportion to the error, target − height', [0,2.4,0]], ['Damping pushes against speed: y″ + 2ζω y′ + ω² y = ω² target', [0,1.8,0]], ['Overshoot = e^(−πζ/√(1−ζ²)) when ζ < 1', [-1,2.4,0]]]},
+nand: {name: 'NAND gate', intro: 'Two switches and one lamp. This gate can build any logic.', knob: ['Inputs AB: 00, 01, 10, 11', 0, 3, 0],
+ run(v, z, t) { const n = Math.round(v), A = n >> 1, B = n & 1, Y = +!(A && B); box([0,1.25,z], [1.3,.45,1.1], BLACK); [A,B].forEach((on, i) => { const q = z - .5 + i; cyl([-2,1.2,q], [-.65,1.2,q], .05, COPPER); ball([-2,1.35,q], .2, on ? [90,255,140] : [70,70,80], on * 30); }); cyl([.65,1.2,z], [1.8,1.2,z], .05, COPPER); led([1.8,1.2,z], Y); return `A = ${A}, B = ${B}, Y = (A·B)′ = ${Y}`; },
+ steps: [['AND is 1 only when both inputs are 1', [-2,1.4,0]], ['NOT flips it: Y = (A·B)′', [0,1.6,0]], ['De Morgan: (A·B)′ = A′ + B′', [1.8,1.6,0]]]},
+orbit: {name: 'Satellite orbit', open: 1, intro: 'Send a satellite higher and watch it slow down.', knob: ['Orbit radius (thousand km)', 7, 42, 12],
+ run(R, z, t) { const r = 1.1 + R / 28, w = 40 / Math.pow(R, 1.5); ball([0,2,z], .7, [40,120,230], 30); for (let i = 0; i < 40; i++) ball([r*cos(i/40*2*PI), 2, z+r*sin(i/40*2*PI)], .025, SILVER); ball([r*cos(t*w), 2, z+r*sin(t*w)], .14, GOLD, 25); return `v = ${fx(sqrt(398.6 / R))} km/s, period ${fx(2*PI*sqrt(R**3 * 1e9 / 398600) / 3600, 1)} h`; },
+ steps: [['Gravity provides the turning force: GMm/r² = mv²/r', [0,2,0]], ['So v = √(GM/r)', [1.5,2,0]], ['One lap is 2πr, so T² = 4π²r³/GM', [-1.5,2,0]]]},
+qbox: {name: 'Quantum box', open: 1, intro: 'An electron trapped in a box one nanometre wide.', knob: ['Energy level n', 1, 5, 1],
+ run(v, z, t) { const n = Math.round(v); box([-2.6,1.8,z], [.15,2,1], [150,90,220]); box([2.6,1.8,z], [.15,2,1], [150,90,220]); for (let i = 0; i <= 80; i++) { const u = i / 80; ball([u*5-2.5, 1.8 + .8 * sin(n*PI*u) * cos(n * n * t), z], .055, [90,230,255], 10); ball([u*5-2.5, .9 + .7 * sin(n*PI*u) ** 2, z], .045, [255,90,200], 8); } return `n = ${n},  E = ${fx(.376 * n * n)} eV`; },
+ steps: [['The wave must be zero at both walls', [-2.5,1.8,0]], ['Only whole half waves fit: L = nλ/2', [0,2.6,0]], ['With p = h/λ: E = p²/2m = n²h²/8mL²', [0,1.6,0]]]}
+};
+const castle = STOPS.slice(0, 5), hole = {...STOPS[5], open: 1};
+// name, stops, sky, floor A, floor B, scenery(x, z, t)
+const WORLDS = [
+['🏰 Circuit Castle', castle, ['#05001a','#2a0626'], [58,34,70], [34,20,48], (x,z,t) => { cyl([x,0,z], [x,4,z], .45, [105,90,125], 10); box([x,4.2,z], [1.2,.4,1.2], [130,110,150]); ball([x*.9, 3, z-.2], .2 + sin(t*9+z)*.03, [255,140,30], 35); }],
+['💎 Silicon Cavern', [NEW.pn, NEW.mos], ['#00121a','#06404a'], [20,70,80], [12,45,58], (x,z,t) => { tri(x, z, 4, .8, [50,210,230]); tri(x*1.15, z+1.4, 2.2, .5, [170,80,240]); ball([x, 4.3+sin(t+z)*.2, z], .12, [130,255,255], 25); }],
+['🌴 Wave Island', [NEW.ant, NEW.am], ['#061a4a','#d9566a'], [20,90,150], [15,70,125], (x,z,t) => { cyl([x,0,z], [x*.95,3,z], .18, [130,85,50], 7); for (let i = 0; i < 6; i++) { const a = i + sin(t)*.08; face([[x*.95,3,z], [x*.95+1.6*cos(a),2.6,z+1.6*sin(a)], [x*.95+1.2*cos(a+.5),3,z+1.2*sin(a+.5)]], [40,170,80]); } }],
+['🤖 Robot Factory', [NEW.drone, NEW.nand], ['#140a00','#5a2c08'], [85,75,60], [55,48,40], (x,z,t) => { box([x,1.5,z], [1.4,3,2.4], [150,100,50]); cyl([x,3,z], [x,4.5,z], .25, [90,90,100]); for (let i = 0; i < 8; i++) { const a = i*PI/4 + t; ball([x*.85, 2+.6*sin(a), z+.6*cos(a)], .12, [255,190,50]); } for (let i = 0; i < 3; i++) ball([x+sin(t+i)*.2, 4.8+((t*.6+i*.5)%1.5), z], .2+i*.06, [150,150,165]); }],
+['🚀 Space Station', [hole, NEW.orbit, NEW.qbox], ['#000006','#10103a'], [28,32,70], [14,16,40], (x,z,t) => { box([x,.4,z], [.3,.8,6], [120,130,170]); cyl([x,0,z], [x,3.5,z], .1, SILVER); ball([x, 3.6, z], .16, sin(t*3+z) > 0 ? [80,220,255] : [255,60,100], 30); ball([x*2.2, 5+sin(z), z+3], .5, [190,110,240], 20); }]
+];
+let theme = WORLDS[0];
+document.body.insertAdjacentHTML('beforeend', `<div id="hub" style="position:fixed;inset:0;z-index:5;overflow:auto;padding:20px;background:radial-gradient(#32105a,#000);text-align:center"><h2>Choose your world</h2></div><button id="home" style="position:fixed;right:8px;top:8px">☰</button>`);
+function addPortal(w) {
+  const b = document.createElement('button'); b.textContent = w[0] + '  •  ' + w[1].length + ' experiments';
+  b.style.cssText = `display:block;width:100%;height:92px;margin:12px 0;font-size:19px;border:2px solid #fff6;border-radius:24px;box-shadow:0 0 26px ${w[2][1]};background:linear-gradient(120deg,${w[2][1]},${w[2][0]})`;
+  b.onclick = () => { theme = w; STOPS = w[1]; gz = -6; $('hub').style.display = 'none'; go(0); };
+  $('hub').appendChild(b);
+}
+WORLDS.forEach(addPortal);
+$('home').onclick = () => $('hub').style.display = '';
+
+// ---------- every subject: more experiments ----------
+const dots = (n, f, r, c, glow = 8) => { for (let i = 0; i < n; i++) ball(f(i), r, c, glow); };
+const exp2 = (name, knob, run, steps, intro) => ({name, knob, run, steps, intro, open: 1});
+const matrix = exp2('Eigenvectors', ['Coupling b', 0, 1.2, .5], (b, z, t) => { const p = (1 - cos(t)) / 2, P = (x, y) => [x + p * (.5*x + b*y), 2 + y + p * (b*x + .5*y), z]; for (let i = -1; i <= 1.01; i += .5) for (let j = -1; j <= 1.01; j += .125) { ball(P(i*.8, j*.8), .03, BLUE); ball(P(j*.8, i*.8), .03, BLUE); } for (let s = 0; s <= 1; s += .08) { ball(P(s*.8, s*.8), .07, GOLD, 10); ball(P(s*.8, -s*.8), .07, RED, 10); } return `λ = ${fx(1.5+b)} and ${fx(1.5-b)}`; }, [['Gold and red lines only stretch: eigenvectors', [1,3,0]], ['Solve det(A − λI) = 0: (1.5 − λ)² = b²', [0,2,0]], ['So λ = 1.5 ± b', [1,1,0]]], 'A matrix bends this sheet of light.');
+const galton = exp2('Binomial distribution', ['Chance p of going right', .1, .9, .5], (p, z, t) => { let c = 1; for (let k = 0; k <= 10; k++) { const P = c * p**k * (1-p)**(10-k); box([(k-5)*.45, .1 + P*5, z], [.38, .2 + P*10, .4], k % 2 ? RED : BLUE); c = c * (10-k) / (k+1); } dots(30, i => { const s = (t*.4 + i/30) % 1; return [(p-.5)*4.5*s + sin(i*7)*s*.8, 4.2 - 3.4*s, z]; }, .06, GOLD); return `n = 10: mean ${fx(10*p)}, variance ${fx(10*p*(1-p))}`; }, [['Each ball makes 10 yes or no choices', [0,4,0]], ['Count the paths: P(k) = C(10,k) p^k (1−p)^(10−k)', [0,2,0]], ['Mean np, variance np(1−p)', [1,1,0]]], 'Falling balls build a probability curve.');
+const fourier = exp2('Fourier series', ['Number of harmonics', 1, 9, 3], (n, z, t) => { n = Math.round(n); dots(120, i => { let y = 0; for (let k = 1; k < 2*n; k += 2) y += sin(k*(i/15 - 2*t))/k; return [i/22 - 2.7, 2 + y, z]; }, .055, [80,230,255]); return `${n} odd harmonics, highest = ${2*n-1}f`; }, [['Start with one sine wave', [-1.5,3,0]], ['Add sin(3x)/3, sin(5x)/5 and so on', [0,2,0]], ['Square wave = (4/π) Σ sin(kx)/k, k odd', [1.5,3,0]]], 'Sine waves add up to a square wave.');
+const sampling = exp2('Sampling', ['Sampling rate (Hz), signal 5 Hz', 4, 30, 14], (fs, z) => { fs = Math.round(fs); dots(130, i => [i/26 - 2.5, 2 + .8*sin(2*PI*5*i/130), z], .03, BLUE); for (let k = 0; k <= fs; k++) { const y = 2 + .8*sin(2*PI*5*k/fs), x = k/fs*5 - 2.5; cyl([x,2,z], [x,y,z], .025, SILVER, 5); ball([x,y,z], .09, GOLD, 12); } const a = Math.abs(5 - fs*Math.round(5/fs)); return fs > 10 ? `fs = ${fs}: signal is safe` : `fs = ${fs}: seen as ${a} Hz`; }, [['Gold balls are all the computer keeps', [0,3,0]], ['Spectrum copies repeat every fs', [1,2,0]], ['No overlap needs fs > 2 f_max', [-1,2,0]]], 'Sample a wave and see what survives.');
+const opamp = exp2('Op-amp', ['Gain Rf / Rin', 1, 15, 4], (A, z, t) => { box([0,1,z], [1,.4,1], BLACK); dots(50, i => [-2.8 + i/25, 1.8 + .12*sin(i/4 - 4*t), z], .045, BLUE); dots(50, i => [.8 + i/25, 1.8 - .12*max(-10, min(10, A*sin(i/4 - 4*t))), z], .055, RED, 10); return `Gain = −${fx(A,1)} ${A > 10 ? '(clipping at ±10 V)' : ''}`; }, [['The minus input sits at virtual ground', [0,1.3,0]], ['Same current: V_in/R_in = −V_out/R_f', [-1.5,1.8,0]], ['So V_out = −(R_f/R_in) V_in', [1.5,1.8,0]]], 'A small wave goes in, a big one comes out.');
+const rectifier = exp2('Rectifier filter', ['Capacitor (µF), load 1 kΩ', 30, 470, 100], (C, z, t) => { const r = min(10, 10/(100*1000*C*1e-6)); capacitor([0,0,z-1]); dots(120, i => { const u = (i/30 + t/2) % 1; return [i/24 - 2.5, 1.6 + 1.4*Math.abs(sin(PI*(i/30 + t/2))), z]; }, .03, BLUE); dots(120, i => [i/24 - 2.5, 3 - r/10*1.4*((i/30 + t/2 + .5) % 1), z], .055, GOLD); return `Ripple ≈ ${fx(r,1)} V of 10 V peak`; }, [['Diodes flip the negative half upward', [-1.5,2,0]], ['Between peaks the capacitor feeds the load', [0,1,-1]], ['Ripple V_r ≈ V_m / (2 f R C), f = 50 Hz', [1,3,0]]], 'Turn bumpy AC into smooth DC.');
+const counter = exp2('Binary counter', ['Clock speed', .5, 6, 2], (s, z, t) => { const n = Math.floor(t*s) & 15; for (let i = 0; i < 4; i++) { const on = n >> i & 1, x = 1.8 - i*1.2; box([x,.8,z], [.8,.6,.8], BLACK); ball([x,1.7,z], .3, on ? [90,255,140] : [60,60,70], on*35); } return `Q3 Q2 Q1 Q0 = ${n.toString(2).padStart(4,'0')} = ${n}`; }, [['Each flip flop holds one bit', [1.8,1.7,0]], ['Each toggles when the one before falls', [.6,1.7,0]], ['Output k runs at f_clk / 2^(k+1)', [-1.8,1.7,0]]], 'Four lamps count in binary.');
+const tline = exp2('Transmission line', ['Load (ohm), line 50 Ω', 10, 300, 150], (ZL, z, t) => { const G = (ZL-50)/(ZL+50); cyl([-2.5,1,z], [2.5,1,z], .08, COPPER); box([2.7,1.2,z], [.3,.8,.6], RED); dots(100, i => { const d = (1 - i/99)*3*PI; return [i/20 - 2.5, 2 + .55*(cos(3*t + d) + G*cos(3*t - d)), z]; }, .05, [90,230,255]); return `Γ = ${fx(G)}, VSWR = ${fx((1+Math.abs(G))/(1-Math.abs(G)))}`; }, [['A wave travels to the load', [-2,2,0]], ['Mismatch reflects a part: Γ = (Z_L − Z₀)/(Z_L + Z₀)', [2.5,1.4,0]], ['The two add: VSWR = (1 + |Γ|)/(1 − |Γ|)', [0,2.8,0]]], 'Waves bounce back from a wrong load.');
+const shannon = exp2('Channel capacity', ['Signal to noise (dB), B = 3 kHz', 0, 40, 20], (db, z, t) => { const C = 3 * Math.log2(1 + 10**(db/10)); box([-2.6,1.5,z], [.5,1.4,.8], BLUE); box([2.6,1.5,z], [.5,1.4,.8], RED); dots(Math.round(C*2), i => [((i*.13 + t*.4) % 1)*4.6 - 2.3, 1.5 + (i%5 - 2)*.18, z], .07, GOLD, 12); dots(Math.round((40-db)*2), i => [sin(i*91+t)*2.2, 1.5 + cos(i*47+t*3)*.9, z], .025, SILVER); return `C = ${fx(C,1)} kbit/s`; }, [['Noise makes symbols hard to tell apart', [0,2.4,0]], ['Bandwidth sets how fast symbols change', [-2.6,2.2,0]], ['Shannon: C = B log₂(1 + S/N)', [2.6,2.2,0]]], 'Data flies through noise.');
+const race = exp2('Average speed', ['Return speed (km/h), going 40', 20, 120, 60], (v, z, t) => { box([0,.5,z], [5.4,.1,1], [80,80,95]); const T1 = 5/40, T2 = 5/v, s = (t*.08) % (T1+T2), x = s < T1 ? -2.5 + s*40 : 2.5 - (s-T1)*v; box([x,.9,z], [.8,.35,.5], RED); for (const d of [-.3,.3]) ball([x+d,.65,z+.3], .16, [30,30,35]); return `Average = ${fx(80*v/(40+v),1)} km/h`; }, [['Same distance d each way', [0,.6,0]], ['Total time d/u + d/v', [-2,1,0]], ['Average = 2d / time = 2uv/(u + v)', [2,1,0]]], 'A car drives there and back.');
+const tanks = exp2('Time and work', ['B fills alone in (hours), A takes 12', 4, 36, 24], (b, z, t) => { const T = 12*b/(12+b), q = (t*3 % T)/T; [[-1.8, q*T/12, BLUE], [0, q*T/b, RED], [1.8, q, GOLD]].forEach(([x, h, c]) => { box([x,.1+h,z], [1,.1+h*2,1], c); cyl([x-.55,0,z-.55], [x-.55,2.2,z-.55], .04, SILVER); }); return `Together: ${fx(T)} hours`; }, [['A does 1/12 each hour', [-1.8,2.4,0]], ['B does 1/b each hour', [0,2.4,0]], ['Together: 1/T = 1/12 + 1/b', [1.8,2.4,0]]], 'Two pipes fill one tank.');
+const plain = WORLDS[3][5], temple = WORLDS[0][5];
+WORLDS.push(
+['🔢 Maths Temple', [matrix, galton], ['#100020','#4a2a70'], [90,75,45], [65,52,32], temple],
+['〰️ Signal River', [fourier, sampling], ['#001428','#0a5070'], [15,80,110], [10,55,85], WORLDS[2][5]],
+['🔊 Amplifier Hall', [opamp, rectifier], ['#1a0008','#6a1030'], [80,30,45], [55,18,32], plain],
+['🧠 Aptitude Arena', [race, tanks], ['#001a0c','#14603a'], [30,90,55], [20,65,40], temple]);
+WORLDS[2][1].push(tline, shannon); WORLDS[3][1].push(counter);
+
+// ---------- GATE-style challenges: question|right|wrong|wrong ----------
+const ASK = {
+'Ohm’s law':'6 Ω parallel with 3 Ω equals|2 Ω|9 Ω|4.5 Ω', 'LED and KVL':'9 V source, 2 V LED, 10 mA wanted. R?|700 Ω|900 Ω|200 Ω', 'RC charging':'After one time constant, charge is about|63%|37%|100%', 'Transistor':'β = 100, I_B = 20 µA, active. I_C?|2 mA|0.2 mA|20 mA', 'LC resonance':'If C is made 4 times, f becomes|half|a quarter|double',
+'PN junction':'Reverse bias makes junction capacitance|fall|rise|stay same', 'MOSFET':'V_GS − V_T doubles in saturation. I_D becomes|4 times|2 times|8 times', 'Antenna':'Half wave dipole length at 150 MHz|1 m|2 m|0.5 m', 'AM radio':'At μ = 1, sideband share of total power|1/3|1/2|2/3',
+'Feedback drone':'Critical damping means ζ equals|1|0|0.5', 'NAND gate':'NAND with inputs tied together acts as|NOT|AND|OR', 'Black hole':'Mass doubles. Schwarzschild radius|doubles|halves|is 4 times', 'Satellite orbit':'Radius 4 times. Orbital speed|half|quarter|double', 'Quantum box':'E₃ / E₁ equals|9|3|6',
+'Eigenvectors':'Eigenvalues of [[3,1],[1,3]]|4, 2|3, 1|6, 0', 'Binomial distribution':'10 fair tosses. Variance?|2.5|5|1.58', 'Fourier series':'A square wave (half wave symmetric) has|odd harmonics|even harmonics|only DC', 'Sampling':'7 kHz tone sampled at 10 kHz appears at|3 kHz|7 kHz|17 kHz only', 'Op-amp':'R_in 2 kΩ, R_f 20 kΩ, inverting gain|−10|11|−0.1', 'Rectifier filter':'Doubling C makes ripple about|half|double|same', 'Binary counter':'16 MHz into a 4 bit counter, MSB frequency|1 MHz|4 MHz|2 MHz', 'Transmission line':'Short circuit load has Γ =|−1|1|0', 'Channel capacity':'S/N = 15, B = 1 kHz. Capacity?|4 kbit/s|15 kbit/s|3 kbit/s', 'Average speed':'30 and 60 km/h over equal distances|40 km/h|45 km/h|50 km/h', 'Time and work':'A takes 6 h, B takes 3 h. Together|2 h|4.5 h|9 h'};
+
+// ---------- syllabus map: * = has a 3D experiment ----------
+const MAP = ['Maths: Linear algebra*, Calculus, Differential equations, Vector analysis, Complex analysis, Probability*', 'Networks, signals, systems: Network theorems, Phasors, RC and RLC*, Two ports, LTI systems, Fourier*, Sampling*, z-transform, DFT, Filters', 'Devices: Energy bands, Carrier transport, PN junction*, Zener, BJT*, MOSFET*, LED*, Photodiode, Solar cell', 'Analog: Rectifiers*, Clippers, Amplifier biasing, Differential amplifier, Op-amps*, Active filters, Oscillators, Phase margin', 'Digital: Number systems*, K-maps, Logic gates*, MUX and decoders, Counters*, State machines, ADC and DAC, Memories, Computer organisation', 'Control: Feedback*, Transfer functions, Signal flow graphs, Transient response*, Routh, Nyquist, Bode, Root locus, PID, State space', 'Communication: Random processes, AM*, FM, Receivers, Information theory*, PCM, Digital modulation, Error correction', 'Electromagnetics: Maxwell equations, Plane waves, Skin depth, Transmission lines*, Smith chart, Waveguides, Fibres, Antennas*', 'General Aptitude (extra examples): Speed*, Work*'];
+$('why').parentNode.insertAdjacentHTML('beforeend', '<button id="quiz">🎯 GATE challenge</button>');
+$('ui').insertAdjacentHTML('afterbegin', '<div id="opts" class="row"></div>');
+let solved = {}; try { solved = JSON.parse(localStorage.getItem('alioth-solved')) || {}; } catch {}
+$('quiz').onclick = () => {
+  const name = STOPS[at].name, [q, ...a] = ASK[name].split('|');
+  speak(q); $('opts').innerHTML = '';
+  [...a].sort(() => Math.random() - .5).forEach(o => { const b = document.createElement('button'); b.textContent = o; b.onclick = () => {
+    const ok = o === a[0]; if (ok) { solved[name] = 1; try { localStorage.setItem('alioth-solved', JSON.stringify(solved)); } catch {} }
+    speak(ok ? `Correct! ★ ${Object.keys(solved).length} of ${Object.keys(ASK).length} solved` : 'Not this one. Answer: ' + a[0]); $('opts').innerHTML = '';
+  }; $('opts').appendChild(b); });
+};
+for (const id of ['next', 'prev', 'home']) $(id).addEventListener('click', () => $('opts').innerHTML = '');
+WORLDS.slice(5).forEach(addPortal); WORLDS.slice(2, 4).forEach(w => { const b = [...$('hub').querySelectorAll('button')].find(e => e.textContent.startsWith(w[0])); b.textContent = w[0] + '  •  ' + w[1].length + ' experiments'; });
+$('hub').insertAdjacentHTML('beforeend', '<details style="text-align:left"><summary>📜 GATE EC syllabus map (★ = 3D experiment)</summary>' + MAP.map(m => `<p>${m.replaceAll('*', ' ★')}</p>`).join('') + '</details>');
+
+go(0); requestAnimationFrame(frame);
+</script>

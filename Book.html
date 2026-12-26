@@ -116,7 +116,8 @@ flow: (t, k) => [...[-.6,.6].flatMap(y => [-1,1].map(z => [[[-2,y,z],[2,y,z]], 2
 };
 
 // ---------- pages, rotation and the game ----------
-const cv = document.querySelector('canvas'), g = cv.getContext('2d'), ALL = Object.values(BOOK).flat();
+const cv = document.querySelector('canvas'), g = cv.getContext('2d');
+let ALL = Object.values(BOOK).flat();
 let chapter = 'Networks', at = 0, cur = ALL[0], yaw = .5, tilt = .4, last = null, score = 0, playing = false;
 function show(e) {
   cur = e; yaw = ["fourier","clock","euler"].includes(e[3]) ? .25 : .5; $('name').textContent = e[0]; $('eq').innerHTML = mathml(e[1]); $('say').textContent = e[2]; $('opts').innerHTML = ''; $('k').value = 1;
@@ -312,6 +313,7 @@ BOOK['JEST: Thermodynamics & Statistical Physics'] = [
  ['Maxwell speed distribution','f(v) = 4π(m/2πkBT)^(3/2)v² exp(−mv²/2kBT)','Probability density of molecular speeds.','gas']
 ];
 for (const oldName of ['Relativity','Quantum','Electromagnetism','Fundamentals','Euler','Electronics']) delete BOOK[oldName];
+ALL = Object.values(BOOK).flat();
 
 // ---------- subject menu, formula sheet, balloon game ----------
 document.head.insertAdjacentHTML('beforeend', `<style>
@@ -422,7 +424,7 @@ function balloons(name) {
   })();
 }
 $('prev').textContent = '☰'; $('prev').onclick = menu;
-$('game').onclick = gameHub;
+$('game').onclick = () => location.href = 'challenge-arena.html';
 menu();
 
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js');

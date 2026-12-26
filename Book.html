@@ -550,12 +550,12 @@ const QUESTION_BANK = {
    'For conventional envelope detection, the envelope must not cross zero. For a normalized message with |m(t)|≤1, the usual condition is μ≤1.',
    'Therefore the claim that DSB-SC can be recovered by envelope detection merely because m(t)>0 is not a generally valid DSB-SC demodulation method; conventional AM requires no overmodulation.'
   ],equation:String.raw`s_{AM}(t)=A_c[1+\mu m(t)]\cos(\omega_ct),\quad |\mu m(t)|\leq1`,key:'Read the envelope condition carefully'},
-  {id:'GATE-EC-29',topic:'Analog Circuits · Ideal op-amp',prompt:'Which properties are true for an ideal operational amplifier?',choices:['Infinite input resistance','Infinite output resistance','Infinite open-loop differential gain','Infinite open-loop common-mode gain'],answer:2,steps:[
+  {id:'GATE-EC-29',topic:'Analog Circuits · Ideal op-amp',prompt:'Select all true statements about an ideal operational amplifier.',choices:['Infinite input resistance','Infinite output resistance','Infinite open-loop differential gain','Infinite open-loop common-mode gain'],correct:[0,2],steps:[
    'An ideal op-amp draws no input current, so its input resistance is infinite.',
    'It behaves as an ideal voltage source at its output, so output resistance is zero, not infinite.',
    'Its open-loop differential gain is infinite.',
    'Its common-mode gain is zero in the ideal model, giving infinite CMRR.'
-  ],equation:String.raw`R_{in}\to\infty,\quad R_{out}=0,\quad A_d\to\infty,\quad A_{cm}=0`,key:'A and C'}
+  ],equation:String.raw`R_{in}\to\infty,\quad R_{out}=0,\quad A_d\to\infty,\quad A_{cm}=0`,key:'Options A and C'}
  ],
  JEST: [
   {id:'JEST-2026-Q1',topic:'Electrodynamics · Dispersive wave',prompt:'A wave propagates in a medium whose refractive index depends on angular frequency, n = n(ω). Find its group velocity.',choices:['c/(n + ω dn/dω)','cn','cω/(dn/dω)','c/n'],answer:0,steps:[
@@ -580,8 +580,8 @@ const QUESTION_BANK = {
    'The gauge transformation must change the scalar potential at the same time: φ′=φ−∂f/∂t.',
    'For the uploaded question, f=αx²t², so ∂f/∂t=2αx²t. At x=1 and t=−1, Δφ=−∂f/∂t=+2α, so the scalar potential increases.',
    'The electric field E=−∇φ−∂A/∂t is invariant when both potentials are transformed consistently.',
-   'Thus the field is unchanged and the scalar potential decreases. Check the exact sign convention and f stated in the uploaded question before selecting the option.'
-  ],equation:String.raw`\mathbf E' = \mathbf E,\qquad \phi' = \phi-\frac{\partial f}{\partial t}=\phi-\alpha x^2`,key:'E unchanged, φ decreases'}
+   'Thus the electric field is unchanged and the scalar potential increases.'
+  ],equation:String.raw`\mathbf E' = \mathbf E,\qquad \phi' = \phi-\frac{\partial f}{\partial t}=\phi+2\alpha`,key:'Option 4'}
  ]
 };
 
@@ -701,7 +701,7 @@ function solveQuestion(track,id){
  add(s,'h2',q.id);add(s,'p',q.topic);add(s,'article',q.prompt,'paper');
  const formula=add(s,'div',mathml(q.equation),'formula-large');typesetMath(formula);
  const options=add(s,'section','','paper');add(options,'b','Answer choices');
- q.choices.forEach((choice,i)=>{const row=add(options,'p',String.fromCharCode(65+i)+'. '+choice);if(i===q.answer)row.style.fontWeight='bold';});
+ q.choices.forEach((choice,i)=>{const row=add(options,'p',String.fromCharCode(65+i)+'. '+choice);if((q.correct||[q.answer]).includes(i)){row.style.fontWeight='bold';row.style.color='#087443';}});
  add(s,'h3','Worked explanation');
  q.steps.forEach((step,i)=>{const block=add(s,'article','','paper');add(block,'b','Step '+(i+1));add(block,'p',step);});
  add(s,'h3','Answer');add(s,'p',q.key,'paper');
@@ -713,7 +713,7 @@ function sheet(name, focusName = '') {
  const s = screen('equation-sheet');
  chapter = name;
  const top = document.createElement('div'); top.className = 'sheet-nav';
- const back = document.createElement('button'); back.textContent = '‹ Subjects'; back.onclick = menu;
+ const back = document.createElement('button'); back.textContent = '‹ Subjects'; back.onclick = () => menu('GATE');
  const challenge = document.createElement('button'); challenge.textContent = '⚡ Challenges'; challenge.onclick = () => { location.href = 'challenge-arena.html'; };
  top.append(back, challenge); s.appendChild(top);
  const heading = document.createElement('h2'); heading.className = 'sheet-title'; heading.textContent = '📖 ' + name; s.appendChild(heading);
@@ -773,7 +773,7 @@ function balloons(name) {
     });
   })();
 }
-$('prev').textContent = '☰'; $('prev').onclick = menu;
+$('prev').textContent = '☰'; $('prev').onclick = () => menu('GATE');
 $('game').onclick = () => location.href = 'challenge-arena.html';
 menu('GATE');
 

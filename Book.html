@@ -15,7 +15,7 @@ math{font-family:'STIX Two Math',math;font-size:23px}
 input{width:100%;accent-color:#ff2a4a}
 footer{display:flex;gap:8px;padding:8px;flex:none}footer>*{flex:1}
 </style><script>
-window.MathJax = {tex:{inlineMath:[['\\\\(','\\\\)']],displayMath:[['\\\\[','\\\\]']],processEscapes:true},options:{skipHtmlTags:['script','noscript','style','textarea','pre','code']}};
+window.MathJax = {tex:{inlineMath:[['\\(','\\)']],displayMath:[['\\[','\\]']],processEscapes:true},options:{skipHtmlTags:['script','noscript','style','textarea','pre','code']}};
 </script>
 <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" onload="typesetMath(document.body)"></script></head><body>
 <nav id="tabs"></nav><canvas></canvas><input id="k" type="range" min="0.2" max="2" step="0.01" value="1">
@@ -52,7 +52,7 @@ function fallbackMathml(src) {
 }
 function mathml(src) {
   const safe = String(src).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
-  return '<span class="mathjax-equation">\\\\(' + safe + '\\\\)</span><span class="math-fallback">' + fallbackMathml(src) + '</span>';
+  return '<span class="mathjax-equation">\\(' + safe + '\\)</span><span class="math-fallback">' + fallbackMathml(src) + '</span>';
 }
 function typesetMath(root = document) {
   if (!window.MathJax || !MathJax.typesetPromise) return;

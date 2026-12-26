@@ -24,6 +24,10 @@ footer{display:flex;gap:8px;padding:8px;flex:none}footer>*{flex:1}
 .solved-question .formula-large .mathjax-equation{font-size:clamp(22px,5vw,30px)}
 .question-menu h2,.solved-question h2{text-align:center}
 .question-menu p,.solved-question p{line-height:1.55}
+</style><style>
+.mathjax-equation{display:block;text-align:center;overflow-x:auto;padding:8px 0;font-size:1.08em}
+.math-fallback{display:block;text-align:center;overflow-x:auto}
+.math-fallback math{font-size:clamp(22px,5vw,30px)}
 </style><script>
 window.MathJax = {tex:{inlineMath:[['\\(','\\)']],displayMath:[['\\[','\\]']],processEscapes:true},options:{skipHtmlTags:['script','noscript','style','textarea','pre','code']}};
 </script>
@@ -62,7 +66,7 @@ function fallbackMathml(src) {
 }
 function mathml(src) {
   const safe = String(src).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
-  return '<span class="mathjax-equation">\\(' + safe + '\\)</span><span class="math-fallback">' + fallbackMathml(src) + '</span>';
+  return '<div class="mathjax-equation">\\[' + safe + '\\]</div><div class="math-fallback">' + fallbackMathml(src) + '</div>';
 }
 function typesetMath(root = document) {
   if (!window.MathJax || !MathJax.typesetPromise) return;
@@ -574,7 +578,7 @@ const QUESTION_BANK = {
   ],equation:String.raw`P(X=9)=\binom{10}{9}(0.8)^9(0.2)=2(0.8)^9`,key:'Option 2'},
   {id:'JEST-2026-Q18',topic:'Electrodynamics · Gauge transformation',prompt:'Under A → A + ∇f, with f=αx²t, what happens to the electric field and scalar potential?',choices:['E unchanged, scalar potential decreases at t=−1,x=1','Both change','E changes, scalar potential unchanged','E unchanged, scalar potential increases at t=−1,x=1'],answer:3,steps:[
    'The gauge transformation must change the scalar potential at the same time: φ′=φ−∂f/∂t.',
-   'For f=αx²t, ∂f/∂t=αx². At x=1 this gives φ′=φ−α, which decreases for positive α.',
+   'For the uploaded question, f=αx²t², so ∂f/∂t=2αx²t. At x=1 and t=−1, Δφ=−∂f/∂t=+2α, so the scalar potential increases.',
    'The electric field E=−∇φ−∂A/∂t is invariant when both potentials are transformed consistently.',
    'Thus the field is unchanged and the scalar potential decreases. Check the exact sign convention and f stated in the uploaded question before selecting the option.'
   ],equation:String.raw`\mathbf E' = \mathbf E,\qquad \phi' = \phi-\frac{\partial f}{\partial t}=\phi-\alpha x^2`,key:'E unchanged, φ decreases'}

@@ -69,3 +69,11 @@ nav{background:#14040aee}
 #lesson.on{display:grid;align-content:start;gap:14px;animation:open .5s}
 #lesson code{font-size:1.3rem;color:#ff8a9d}
 summary{padding:10px}
+
+/* Open-source community panel */
+.community-panel{max-width:900px;margin:28px auto 24px;padding:22px;border:1px solid #ffffff25;border-radius:22px;background:linear-gradient(135deg,#151a30,#240c1b 55%,#101b35);box-shadow:0 18px 45px #0008;position:relative;overflow:hidden}
+.community-panel:before{content:"";position:absolute;inset:-60% auto auto -15%;width:260px;height:260px;border-radius:50%;background:#e5093030;filter:blur(35px);pointer-events:none}
+.community-kicker{font-size:.75rem;letter-spacing:.16em;color:#8de7ff;font-weight:800}.community-panel h2{font-size:1.45rem;margin:8px 0}.community-panel p{color:#d4d9e7;max-width:720px}
+.community-actions{display:flex;flex-wrap:wrap;gap:9px;margin:16px 0}.community-actions a{display:inline-block;text-decoration:none;color:#fff;background:linear-gradient(120deg,#a30d35,#244f9b);border:1px solid #ffffff30;border-radius:12px;padding:10px 13px;font-weight:650;font-size:.9rem}
+.community-actions a:focus-visible{outline:3px solid #8de7ff;outline-offset:3px}.community-small{font-size:.82rem;color:#aeb9d0!important}
+@media(prefers-reduced-motion:no-preference){.community-panel{animation:communityIn .7s ease both}@keyframes communityIn{from{opacity:0;transform:translateY(18px)}}}

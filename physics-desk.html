@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#080b18">
+<meta name="description" content="ALIOTH Physics Desk: free interactive physics calculators for students, with worked steps and unit-aware results.">
+<title>ALIOTH Physics Desk</title>
+<style>
+:root{color-scheme:dark;--bg:#080b18;--panel:#121a31;--line:#263452;--cyan:#70e1ff;--violet:#a88bff;--text:#eef4ff;--muted:#9cabc5}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 15% 0,#172b52 0,transparent 45%),var(--bg);color:var(--text);font:16px/1.55 system-ui,sans-serif}
+header{padding:26px 18px 18px;max-width:1000px;margin:auto}a{color:var(--cyan)}.eyebrow{color:var(--cyan);font-size:.76rem;letter-spacing:.18em;text-transform:uppercase}
+h1{font-size:clamp(2rem,8vw,3.5rem);line-height:1.04;margin:.4rem 0}h2{font-size:1.15rem;margin:0 0 12px}.lead{color:var(--muted);max-width:680px}
+main{max-width:1000px;margin:auto;padding:0 14px 70px}.tabs{display:flex;gap:8px;overflow:auto;padding:10px 0 16px}.tabs button,.action{border:1px solid var(--line);background:#17213a;color:var(--text);padding:10px 14px;border-radius:12px;font:inherit;white-space:nowrap}.tabs button.active,.action{background:linear-gradient(120deg,#17617c,#51408e);border-color:#4d9eb9}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:14px}.panel{background:linear-gradient(145deg,#151f38,#0d1427);border:1px solid var(--line);border-radius:18px;padding:17px;box-shadow:0 12px 32px #0004}
+label{display:block;color:var(--muted);font-size:.9rem;margin:12px 0 5px}input,select{width:100%;background:#080f20;border:1px solid #354565;border-radius:10px;padding:12px;color:var(--text);font:inherit}
+.result{font-size:1.2rem;color:var(--cyan);font-weight:700;margin:14px 0 5px;overflow-wrap:anywhere}.steps{color:var(--muted);font-size:.92rem;white-space:pre-line}.tag{display:inline-block;color:#b8a6ff;background:#33285a;border-radius:99px;padding:3px 9px;font-size:.75rem}
+#answer{min-height:80px;white-space:pre-line;color:var(--muted);margin-top:12px}.notice{font-size:.84rem;color:var(--muted);border-left:3px solid var(--violet);padding-left:12px;margin-top:18px}
+footer{padding:22px 16px;border-top:1px solid var(--line);color:var(--muted);text-align:center}
+@media(prefers-reduced-motion:no-preference){.panel{animation:rise .5s both}@keyframes rise{from{opacity:0;transform:translateY(12px)}}}
+</style></head>
+<body>
+<header><div class="eyebrow">ALIOTH • OPEN LEARNING TOOLS</div><h1>Physics Desk<span style="color:var(--cyan)">.</span></h1><p class="lead">A lightweight physics calculator with visible working, units and assumptions. Built to run in your browser, including on Android.</p><p><a href="./index.html">← Back to ALIOTH Laboratory</a></p></header>
+<main>
+<div class="tabs" role="tablist" aria-label="Calculator type">
+<button class="active" data-tool="ohm">Ohm's law</button><button data-tool="projectile">Projectile</button><button data-tool="wave">Wave relation</button><button data-tool="photon">Photon energy</button><button data-tool="capacitor">Capacitor</button>
+</div>
+<div class="grid">
+<section class="panel" id="calculator"><span class="tag" id="topic">CIRCUITS</span><h2 id="heading">Ohm's law</h2><div id="fields"></div><button class="action" id="calculate">Calculate</button><div class="result" id="result" aria-live="polite">Enter values to calculate</div><div class="steps" id="steps"></div></section>
+<section class="panel"><span class="tag">LEARNING ASSISTANT</span><h2>Ask the formula guide</h2><p class="steps">Try: “What is Ohm's law?”, “Explain photon energy”, or “What is the range of a projectile?”</p><label for="question">Your question</label><input id="question" placeholder="Ask about a formula or concept"><button class="action" id="ask">Explain</button><div id="answer" aria-live="polite"></div><p class="notice">This guide uses a small, transparent built-in explanation library. It is not a generative AI chatbot and does not send your questions to a server.</p></section>
+</div>
+<p class="notice">Educational use only. Check units, assumptions and significant figures before using results in an exam or engineering design. More calculators and sourced derivations are planned.</p>
+</main>
+<footer>ALIOTH • Human-led project with AI-assisted development. Content and calculations require ongoing maintainer review.</footer>
+<script>
+const defs={
+ohm:{topic:'CIRCUITS',title:"Ohm's law",fields:[['v','Voltage V (volts)','12'],['r','Resistance R (ohms)','4']],run:x=>({value:'Current I = '+(x.v/x.r).toPrecision(6)+' A',steps:'I = V / R\nI = '+x.v+' / '+x.r+'\nI = '+(x.v/x.r)+' A'})},
+projectile:{topic:'MECHANICS',title:'Projectile motion',fields:[['u','Initial speed u (m/s)','20'],['a','Launch angle θ (degrees)','45']],run:x=>{const th=x.a*Math.PI/180,g=9.80665,T=2*x.u*Math.sin(th)/g,R=x.u*x.u*Math.sin(2*th)/g,H=x.u*x.u*Math.sin(th)**2/(2*g);return{value:'Range '+R.toFixed(4)+' m • Time '+T.toFixed(4)+' s',steps:'Assume launch and landing heights are equal, with no air resistance.\nT = 2u sin θ / g = '+T.toFixed(4)+' s\nR = u² sin 2θ / g = '+R.toFixed(4)+' m\nH = u² sin² θ / (2g) = '+H.toFixed(4)+' m'}}},
+wave:{topic:'WAVES',title:'Wave relation',fields:[['f','Frequency f (Hz)','1000'],['v','Wave speed v (m/s)','340']],run:x=>({value:'Wavelength λ = '+(x.v/x.f).toPrecision(7)+' m',steps:'v = f λ\nλ = v / f\nλ = '+x.v+' / '+x.f+' = '+(x.v/x.f)+' m'})},
+photon:{topic:'QUANTUM',title:'Photon energy',fields:[['f','Frequency f (Hz)','5e14']],run:x=>{const h=6.62607015e-34,E=h*x.f;return{value:'E = '+E.toExponential(6)+' J',steps:'E = h f\nh = 6.62607015 × 10⁻³⁴ J·s\nE = '+E.toExponential(6)+' J\nIn electronvolts: '+(E/1.602176634e-19).toFixed(6)+' eV'}}},
+capacitor:{topic:'ELECTRONICS',title:'Parallel-plate capacitor',fields:[['er','Relative permittivity εᵣ','1'],['area','Plate area A (m²)','0.01'],['d','Separation d (m)','0.001']],run:x=>{const e0=8.8541878128e-12,C=e0*x.er*x.area/x.d;return{value:'Capacitance C = '+C.toExponential(6)+' F',steps:'C = ε₀ εᵣ A / d\nε₀ = 8.8541878128 × 10⁻¹² F/m\nC = '+C.toExponential(6)+' F\nAssumes ideal parallel plates and negligible fringing.'}}}
+};
+let current='ohm';
+function render(){const d=defs[current];document.querySelectorAll('[data-tool]').forEach(b=>b.classList.toggle('active',b.dataset.tool===current));document.getElementById('topic').textContent=d.topic;document.getElementById('heading').textContent=d.title;document.getElementById('fields').innerHTML=d.fields.map(([id,label,val])=>'<label for="'+id+'">'+label+'</label><input id="'+id+'" type="number" step="any" value="'+val+'">').join('');document.getElementById('result').textContent='Enter values to calculate';document.getElementById('steps').textContent='';}
+document.querySelectorAll('[data-tool]').forEach(b=>b.addEventListener('click',()=>{current=b.dataset.tool;render()}));
+document.getElementById('calculate').addEventListener('click',()=>{const d=defs[current],x={};for(const [id] of d.fields){x[id]=Number(document.getElementById(id).value);if(!Number.isFinite(x[id])){document.getElementById('result').textContent='Enter valid numbers for every input.';return;}}if((current==='ohm'&&x.r===0)||(current==='wave'&&x.f===0)||(current==='capacitor'&&x.d===0)){document.getElementById('result').textContent='Denominator cannot be zero.';return;}const o=d.run(x);document.getElementById('result').textContent=o.value;document.getElementById('steps').textContent=o.steps;});
+const guides=[
+[/ohm|resistan|current|voltage/i,"Ohm's law relates voltage, current and resistance: V = IR. If two quantities are known, calculate the third. This calculator uses I = V/R."],
+[/projectile|range|maximum height|flight time/i,"For ideal projectile motion with equal launch and landing heights: T = 2u sin θ/g, R = u² sin(2θ)/g, and H = u² sin²θ/(2g). Air resistance is neglected."],
+[/wave|wavelength|frequency/i,"The wave relation is v = fλ. Here v is wave speed in m/s, f is frequency in hertz and λ is wavelength in metres."],
+[/photon|planck|quantum|energy/i,"Photon energy is E = hf. Planck's constant h = 6.62607015 × 10⁻³⁴ J·s. Higher frequency means higher photon energy."],
+[/capacitor|capacitance|dielectric/i,"For an ideal parallel-plate capacitor, C = ε₀εᵣA/d. Increasing plate area increases capacitance, while increasing separation decreases it."]
+];
+document.getElementById('ask').addEventListener('click',()=>{const q=document.getElementById('question').value.trim(),hit=guides.find(([re])=>re.test(q));document.getElementById('answer').textContent=hit?hit[1]:"I don't have a verified explanation for that question yet. Try asking about Ohm's law, projectile motion, wave relation, photon energy or parallel-plate capacitance."});
+render();
+</script></body></html>

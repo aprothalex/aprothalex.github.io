@@ -5,6 +5,8 @@
 ALIOTH is a mobile-first educational web app designed to make technical subjects easier to explore through interactive visualisations, equation tools, simulations and study material. It is published as a GitHub Pages site and can also be installed as a Progressive Web App on supported devices.
 
 - **Live app:** https://aprothalex.github.io/
+- **Visual GATE + JEST Study Studio:** https://aprothalex.github.io/study-studio.html
+- **Physics Desk:** https://aprothalex.github.io/physics-desk.html
 - **Source code:** https://github.com/aprothalex/aprothalex.github.io
 - **Maintainer:** [@aprothalex](https://github.com/aprothalex)
 

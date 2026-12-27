@@ -1644,7 +1644,7 @@ const GROUPS = [
 ['Equations', [['GATE + JEST Equation Library', 'Complete subject-wise textbook, equations and worked questions', 'movie', () => location.href = 'Book.html'],
       ['Visual GATE + JEST Study Studio', 'Topic-wise practice, diagrams and step-by-step worked questions', 'movie', () => location.href = 'study-studio.html'], ['Equation Movie', 'Visual equation explanations', 'movie', () => tab('warpTab').click()], ['Workbench', 'Test and save your own equations', 'lab', () => open('eq')]]],
 ['Games', [['Advanced Challenge Arena', 'GATE and JEST visual questions, MOSFET region lab and physics simulations', 'arena', () => location.href = 'challenge-arena.html']]],
-['Lab', [['Simulations', 'Experiment window', 'lab', () => open('lab')], ['Python', 'Write, run, graph', 'space', python], ['Code Studio', 'HTML, CSS, JS', 'cinema', () => open('studio')], ['Scan and Solve', 'Read a photo', 'movie', () => open('ask')], ['My Library', 'Your files', 'world', () => open('lib')]]]
+['Lab', [['Simulations', 'Experiment window', 'lab', () => open('lab')], ['Code & Simulation Studio', 'One workspace for Python, HTML, CSS and JavaScript tools', 'cinema', () => open('studio')], ['Scan and Solve', 'Read a photo', 'movie', () => open('ask')], ['My Library', 'Your files', 'world', () => open('lib')]]]
 ];
 document.head.insertAdjacentHTML('beforeend', `<style>
 nav{display:none!important}

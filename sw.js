@@ -1,5 +1,5 @@
-const CACHE = 'alioth-v10';
-const FILES = ['./', 'index.html', 'style.css', 'app.js', 'world.html', 'blackhole.html', 'Book.html', 'challenge-arena.html', 'Index(2).html', 'manifest.json', 'icon-192.png', 'icon-512.png'];
+const CACHE = 'alioth-v11';
+const FILES = ['./', 'index.html', 'style.css', 'app.js', 'world.html', 'blackhole.html', 'Book.html', 'challenge-arena.html', 'study-studio.html', 'physics-desk.html', 'Index(2).html', 'manifest.json', 'icon-192.png', 'icon-512.png'];
 self.addEventListener('install', event => event.waitUntil((async () => {
   const cache = await caches.open(CACHE);
   await Promise.all(FILES.map(path => cache.add(path).catch(() => null)));

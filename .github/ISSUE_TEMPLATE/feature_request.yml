@@ -1,0 +1,22 @@
+name: Feature request
+description: Suggest an improvement or new learning resource
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What learning problem should this solve?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed solution
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Syllabus, reference or example
+      description: Link an official syllabus or a reliable source where relevant.

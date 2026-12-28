@@ -1,63 +1,100 @@
+<div align="center">
+
 # ALIOTH
 
-**An open-source, browser-based learning laboratory for physics, mathematics and engineering.**
+### An interactive learning laboratory for physics, mathematics and engineering
 
-ALIOTH is a mobile-first educational web app designed to make technical subjects easier to explore through interactive visualisations, equation tools, simulations and study material. It is published as a GitHub Pages site and can also be installed as a Progressive Web App on supported devices.
+Explore concepts, work with equations, run browser-based experiments, and practise exam-style questions.
 
-- **Live app:** https://aprothalex.github.io/
-- **Visual GATE + JEST Study Studio:** https://aprothalex.github.io/study-studio.html
-- **Physics Desk:** https://aprothalex.github.io/physics-desk.html
-- **Source code:** https://github.com/aprothalex/aprothalex.github.io
-- **Maintainer:** [@aprothalex](https://github.com/aprothalex)
+[**Open ALIOTH**](https://aprothalex.github.io/) · [Study Studio](https://aprothalex.github.io/study-studio.html) · [Physics Desk](https://aprothalex.github.io/physics-desk.html) · [Source code](https://github.com/aprothalex/aprothalex.github.io)
 
-## Project goals
+![GitHub stars](https://img.shields.io/github/stars/aprothalex/aprothalex.github.io?style=for-the-badge&logo=github)
+![License](https://img.shields.io/github/license/aprothalex/aprothalex.github.io?style=for-the-badge)
+![Last commit](https://img.shields.io/github/last-commit/aprothalex/aprothalex.github.io?style=for-the-badge)
 
-1. Make physics, mathematics and engineering learning resources freely accessible.
-2. Connect equations to explanations, worked problems and visual models.
-3. Support exam preparation, including GATE EC/ECE and JEST Physics.
-4. Make the app usable on mobile devices, including low-cost Android phones.
-5. Welcome contributions, corrections, translations and new educational content.
+</div>
 
-## Current features
+---
 
-The repository currently contains a browser app with interactive 4D visualisation, equation tools, simulations, a Python runner interface, a personal file area, a challenge section, and separate textbook/equation pages. Feature completeness and browser/device compatibility vary. Please report reproducible issues rather than assuming every listed feature is production-ready.
+## What is ALIOTH?
 
-## Run locally
+ALIOTH is a mobile-first, browser-based educational project that brings interactive science tools and exam-oriented study resources into one place. It is designed for learners who want to connect mathematical expressions with physical meaning, visual models and worked reasoning.
 
-No build step is required for the current static version.
+The project is published through GitHub Pages and supports installation as a Progressive Web App (PWA) on compatible devices.
 
-1. Clone or download this repository.
-2. Serve the repository root with any static HTTP server.
-3. Open the local address in a modern browser.
+## Explore the project
 
-For example, with Python installed:
+| Area | What it offers | Open |
+|---|---|---|
+| Main laboratory | 4D visualisation, equation workspace, simulations and learning tools | [Launch laboratory](https://aprothalex.github.io/) |
+| GATE + JEST Study Studio | Searchable practice bank with concept explanations, equations, worked steps and exam traps | [Open Study Studio](https://aprothalex.github.io/study-studio.html) |
+| Physics Desk | Browser-based physics calculators with visible working, units and assumptions | [Open Physics Desk](https://aprothalex.github.io/physics-desk.html) |
+| Equation textbook | Subject equations and reference material | [Open textbook](https://aprothalex.github.io/Book.html) |
+
+### Study Studio at a glance
+
+- 100 practice questions in the current bank.
+- GATE EC/ECE and JEST Physics tracks.
+- Subject and topic filters with question search.
+- Worked reasoning and common exam traps.
+- Priority scores are study-planning estimates, not predictions of future exam questions.
+
+## Project principles
+
+- **Understand, do not memorise:** explain why an equation or method works.
+- **Show the working:** include assumptions, units and intermediate steps.
+- **Be honest about coverage:** planned topics are not presented as completed lessons.
+- **Mobile first:** keep the experience usable on Android and smaller screens.
+- **Open learning:** welcome corrections, accessibility improvements and original educational contributions.
+
+## Try it
+
+1. Open the [ALIOTH web app](https://aprothalex.github.io/).
+2. Choose a learning area from the home screen.
+3. On a compatible browser, use the browser menu to install or add the app to your home screen.
+4. For source code or to report a problem, visit the [GitHub repository](https://github.com/aprothalex/aprothalex.github.io).
+
+ALIOTH is a static web project. To run a local copy:
 
 ```bash
+git clone https://github.com/aprothalex/aprothalex.github.io.git
+cd aprothalex.github.io
 python -m http.server 8000
 ```
 
-Then visit http://localhost:8000. Some features require an internet connection because they load external libraries or services.
+Then open http://localhost:8000. Some features use external libraries or services and may require an internet connection. Local availability does not guarantee every feature works offline.
 
-## Contributing
+## Help improve ALIOTH
 
-Contributions are welcome. Start with [CONTRIBUTING.md](CONTRIBUTING.md). Good first contributions include fixing a reproducible bug, improving accessibility or mobile layout, correcting an equation with a source, adding a clearly explained worked problem, and improving documentation.
+The most useful support is real use and specific feedback.
 
-Please do not submit copied textbook chapters, paid course material, exam solutions or images unless you have the right to redistribute them. When adding technical content, cite a reliable source and state assumptions, units and conventions.
+- **Found a bug?** [Open an issue](https://github.com/aprothalex/aprothalex.github.io/issues).
+- **Have an idea?** [Suggest a feature](https://github.com/aprothalex/aprothalex.github.io/issues).
+- **Want to contribute?** Read [CONTRIBUTING.md](CONTRIBUTING.md) before submitting a pull request.
+- **Found the project useful?** Consider giving the repository a star on GitHub. A star helps others discover the project, but it does not replace testing or feedback.
 
-## Roadmap
+Good first contributions include correcting a documented equation, improving mobile accessibility, fixing a reproducible issue, adding an original worked example, or improving instructions.
 
-- Improve equation rendering and verify textbook-style notation on mobile.
-- Expand and cross-check GATE EC/ECE and JEST Physics topic coverage.
-- Add original, step-by-step worked questions with diagrams and visual explanations.
-- Improve automated checks, accessibility, offline behaviour and documentation.
-- Build a transparent contribution and issue-triage process.
+When reporting a problem, include the page, device/browser, steps to reproduce, expected behaviour and actual behaviour. Remove personal information and secrets from screenshots.
 
-The roadmap is not a claim that these items are already complete. Progress should be tracked in GitHub Issues.
+## Development status
 
-## License
+ALIOTH is an evolving independent learning project, not an official GATE, JEST or university product. Some areas are more complete than others. Features may behave differently across browsers and devices. Educational content and calculations require ongoing review, so please report errors with enough detail to verify them.
 
-The original project code and documentation are licensed under the MIT License. See [LICENSE](LICENSE). Third-party libraries, images, fonts and other assets remain under their respective licenses. This repository does not grant rights to materials owned by other people.
+The roadmap is to improve equation rendering, verify mobile layouts, expand and cross-check exam coverage, strengthen accessibility and offline behaviour, and make it easier for contributors to help.
 
-## Community
+## License and attribution
 
-Please use GitHub Issues to report bugs or suggest improvements. Be respectful, include enough detail to reproduce a problem, and never post passwords, API keys or personal information.
+The original project code and documentation are licensed under the [MIT License](LICENSE). Third-party libraries, fonts, images and other assets remain under their respective licenses. The repository does not grant permission to redistribute copyrighted material owned by others.
+
+**Maintainer:** [@aprothalex](https://github.com/aprothalex)
+
+---
+
+<div align="center">
+
+If ALIOTH helps you learn, try it, share constructive feedback, and consider starring the repository.
+
+**[Launch ALIOTH](https://aprothalex.github.io/) · [Star or inspect the repository](https://github.com/aprothalex/aprothalex.github.io)**
+
+</div>

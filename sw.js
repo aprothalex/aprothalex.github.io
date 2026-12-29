@@ -1,5 +1,5 @@
-const CACHE = 'alioth-v14';
-const FILES = ['./', 'index.html', 'style.css', 'app.js', 'world.html', 'blackhole.html', 'Book.html', 'challenge-arena.html', 'study-studio.html', 'physics-desk.html', 'Index(2).html', 'manifest.json', 'icon-192.png', 'icon-512.png'];
+const CACHE = 'alioth-v15';
+const FILES = ['./', 'index.html', 'style.css', 'app.js', 'world.html', 'blackhole.html', 'Book.html', 'book.html', 'challenge-arena.html', 'study-studio.html', 'study-atlas.html', 'physics-desk.html', 'Index(2).html', 'manifest.json', 'icon-192.png', 'icon-512.png'];
 self.addEventListener('install', event => event.waitUntil((async () => {
   const cache = await caches.open(CACHE);
   await Promise.all(FILES.map(path => cache.add(path).catch(() => null)));
@@ -12,7 +12,7 @@ self.addEventListener('activate', event => event.waitUntil((async () => {
 self.addEventListener('fetch', event => {
   const request = event.request, url = new URL(request.url);
   const own = url.origin === self.location.origin;
-  const mathLibrary = url.hostname === 'cdn.jsdelivr.net';
+  const mathLibrary = ['cdn.jsdelivr.net','fonts.googleapis.com','fonts.gstatic.com'].includes(url.hostname);
   if (request.method !== 'GET' || (!own && !mathLibrary)) return;
   event.respondWith((async () => {
     const cache = await caches.open(CACHE);

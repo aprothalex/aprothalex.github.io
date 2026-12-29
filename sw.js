@@ -1,4 +1,4 @@
-const CACHE = 'alioth-v16';
+const CACHE = 'alioth-v17';
 const FILES = ['./', 'index.html', 'style.css', 'app.js', 'world.html', 'blackhole.html', 'Book.html', 'book.html', 'challenge-arena.html', 'study-studio.html', 'study-atlas.html', 'physics-desk.html', 'Index(2).html', 'manifest.json', 'icon-192.png', 'icon-512.png'];
 self.addEventListener('install', event => event.waitUntil((async () => {
   const cache = await caches.open(CACHE);
